@@ -55,6 +55,7 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid #111;outline-o
 .seg button[aria-pressed=true][data-l=concern]{background:#fbdcdc;border-color:#c62828;color:#8f1a1a}
 .h input.req{border-width:2px}.h input.req.minor{border-color:#e0a100;background:light-dark(#fffaeb,#2a2410)}.h input.req.concern{border-color:#c62828;background:light-dark(#fff5f5,#2a1414)}.h input.bad{outline:3px solid #c62828;outline-offset:1px}.reqmsg{display:none;margin:-4px 0 0;font-size:13px;font-weight:700;color:#c62828}.h input.bad+.reqmsg{display:block}
 .pick{margin:-2px 0 -4px;font-size:13px;font-weight:700;color:var(--muted)}.chips.bad{outline:3px solid #c62828;outline-offset:4px;border-radius:12px}.chips.bad+.pickmsg{display:block}.pickmsg{display:none;margin:-2px 0 0;font-size:13px;font-weight:700;color:#c62828}
+.tbrow{border-top:1px solid var(--line);padding-top:12px;margin-top:2px}.hh small{font-weight:600;color:var(--muted);font-size:13px}
 .hint{margin:0;font-size:13px;color:var(--muted)}
 .bar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);display:flex;justify-content:center}
 .big{font:inherit;font-size:17px;font-weight:800;min-height:54px;width:100%;max-width:532px;border-radius:14px;border:0;background:#000;color:#fff;cursor:pointer}
@@ -101,6 +102,7 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid #111;outline-o
     <h2 id="s4">Groomer&#8217;s check</h2>
     <p class="hint">Everything starts on green. Tap amber or red only if there's something to tell the owner.</p>
     <div id="health"></div>
+    <div class="h tbrow" id="tbRow"></div>
   </section>
 
   <section class="card" aria-labelledby="s5">
@@ -234,11 +236,13 @@ function render(c){
  const para=(t,size,col,wt)=>{c.font=`${wt} ${size}px ${F}`;c.fillStyle=col;const lh=Math.round(size*1.45);wrap(c,t,cw).forEach(l=>{c.fillText(l,P,y);y+=lh})};
  if(d.done){head('What was done');para(d.done,16,'#1e2a32',700)}
  head('Groomer\u2019s check');y+=4;
- H.forEach(h=>{const s=d.health[h.k],L=LV[s.level];
-  c.font=`800 13px ${F}`;const word=tagWord(h,s);const chipW=c.measureText(word).width+35;
+ const rows=H.map(h=>{const s=d.health[h.k];return {label:h.label,word:tagWord(h,s),L:LV[s.level],note:s.note}});
+ if(d.tb.done)rows.push({label:'Teeth',word:'Brushed',L:LV.good,note:d.tb.note});
+ rows.forEach(r=>{const L=r.L,s=r,word=r.word;
+  c.font=`800 13px ${F}`;const chipW=c.measureText(word).width+35;
   let nx=P+14+96+chipW+12,nw=W-P-14-nx;const below=nw<170;if(below){nx=P+14+96;nw=W-P-14-nx}c.font=`400 14px ${F}`;const nl=s.note?wrap(c,s.note,nw):[];
   const rh=below&&nl.length?44+nl.length*19+6:Math.max(44,nl.length*19+20);c.fillStyle='#f6f8f9';rr(c,P,y,cw,rh,12);c.fill();
-  const my=below&&nl.length?y+22:y+rh/2;c.textBaseline='middle';c.fillStyle='#111';c.font=`800 16px ${F}`;c.fillText(h.label,P+14,my);
+  const my=below&&nl.length?y+22:y+rh/2;c.textBaseline='middle';c.fillStyle='#111';c.font=`800 16px ${F}`;c.fillText(r.label,P+14,my);
   const cx=P+14+96;c.fillStyle=L.bg;rr(c,cx,my-12,chipW,24,12);c.fill();c.fillStyle=L.dot;c.beginPath();c.arc(cx+12.5,my,4.5,0,7);c.fill();
   c.fillStyle=L.fg;c.font=`800 13px ${F}`;c.fillText(word,cx+23,my+0.5);
   c.fillStyle='#47535c';c.font=`400 14px ${F}`;let ly=below?y+44+9:my-(nl.length-1)*19/2;nl.forEach(l=>{c.fillText(l,nx,ly);ly+=19});
@@ -259,7 +263,7 @@ function collect(){
  const g=$('groomer').value.trim();
  const sub=[$('name').value.trim(),$('service').value.trim(),dt,g?'Groomer: '+g:''].filter(Boolean).join(' · ');
  const ok=i=>i&&i.complete&&i.naturalWidth?i:null;
- return {sub,before:ok(photos.before),after:ok(photos.after),done:isFull()?$('done').value.trim():'',notes:$('notes').value.trim(),tips:$('tips').value.trim(),next:$('next').value.trim(),health:st};
+ return {sub,before:ok(photos.before),after:ok(photos.after),done:isFull()?$('done').value.trim():'',notes:$('notes').value.trim(),tips:$('tips').value.trim(),next:$('next').value.trim(),health:st,tb:{done:tb.done,note:tb.done?tb.note.trim():''}};
 }
 async function make(){snowSeed=1+Math.floor(Math.random()*2147483000);
  $('make').disabled=true;$('make').textContent='Creating…';
@@ -275,9 +279,14 @@ $('make').addEventListener('click',()=>{const nopick=H.filter(h=>st[h.k].level!=
 $('back').addEventListener('click',()=>$('pv').classList.remove('on'));
 let dl=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(x=>{dl=x}).catch(()=>{})}catch(e){}
 $('save').addEventListener('click',async()=>{if(!outBlob)return;if(dl){try{await dl.save({filename:fname(),data:outBlob});$('msg').textContent='Saved.';return}catch(e){$('msg').textContent='Not saved. Press and hold the image to save it instead.';return}}const a=document.createElement('a');a.href=$('out').src;a.download=fname();document.body.appendChild(a);a.click();a.remove();$('msg').textContent='If nothing downloaded, press and hold the image to save it.'});
-function resetAll(){['name','service','done','notes','tips','next'].forEach(i=>$(i).value='');$('date').value=today();setPhoto('before',null);setPhoto('after',null);document.querySelectorAll('.ph input').forEach(i=>i.value='');resetHealth();drawSvc();$('pv').classList.remove('on');window.scrollTo(0,0)}
+function resetAll(){tb={done:false,note:''};drawTb();['name','service','done','notes','tips','next'].forEach(i=>$(i).value='');$('date').value=today();setPhoto('before',null);setPhoto('after',null);document.querySelectorAll('.ph input').forEach(i=>i.value='');resetHealth();drawSvc();$('pv').classList.remove('on');window.scrollTo(0,0)}
 function confirmReset(btn,label){let armed=false,t;btn.addEventListener('click',()=>{if(armed){clearTimeout(t);armed=false;btn.textContent=label;resetAll();return}armed=true;btn.textContent='Tap again to clear everything';t=setTimeout(()=>{armed=false;btn.textContent=label},3000)})}
 confirmReset($('reset'),'Start a new report');confirmReset($('newr'),'New report');
+let tb={done:false,note:''};
+function drawTb(){$('tbRow').innerHTML=`<div class="hh"><b>Toothbrushing <small>(extra)</small></b></div><div class="chips"><button type="button" class="chip" data-tb="0" aria-pressed="${!tb.done}">Not brushed</button><button type="button" class="chip" data-tb="1" aria-pressed="${tb.done}">Brushed</button></div>${tb.done?`<input type="text" id="tbNote" value="${esc(tb.note)}" placeholder="Note (optional)" aria-label="Toothbrushing note">`:'<p class="hint">Only shows on the report when brushed.</p>'}`}
+$('tbRow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tb.done=b.dataset.tb==='1';drawTb()});
+$('tbRow').addEventListener('input',e=>{if(e.target.id==='tbNote')tb.note=e.target.value});
+drawTb();
 $('groomer').value=store.get('tpw-groomer');$('date').value=today();resetHealth();drawSvc();
 }
 </script>

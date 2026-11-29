@@ -105,6 +105,7 @@ div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
     <p class="hint">Everything starts on green. Tap amber or red only if there's something to tell the owner.</p>
     <div id="health"></div>
     <div class="h tbrow" id="tbRow"></div>
+    <div class="h tbrow" id="spaRow"></div>
     <div id="health2"></div>
   </section>
 
@@ -222,7 +223,7 @@ const W=600,P=32,F="'Nunito','PingFang SC','Noto Sans CJK SC','Noto Sans SC','Mi
 /* ADMIN SETTING: report language each new report starts on. 'en' or 'en+zh'. Groomers can still switch per report. */
 const DEFAULT_LANG='en';
 let lang=DEFAULT_LANG;const zhOn=()=>lang==='en+zh';
-const ZH={"Ears": "耳朵", "Nails": "指甲", "Paw pads": "肉垫", "Fur": "毛发", "Skin": "皮肤", "Behaviour": "表现", "Teeth": "牙齿", "Clean": "干净", "Trimmed": "已修剪", "Good": "良好", "Healthy": "健康", "Brushed": "已刷牙", "Slightly waxy": "轻微耳垢", "A little dirty": "有点脏", "Very dirty": "非常脏", "Red or itchy": "发红或发痒", "Smelly": "有异味", "A bit long": "稍长", "Overgrown": "过长", "Split or broken": "裂开或断裂", "Dry": "干燥", "Fur overgrown": "毛发过长", "Cracked": "干裂", "Sore": "疼痛", "Some tangles": "轻微打结", "Greasy": "油腻", "Heavy shedding": "掉毛严重", "Matted": "打结", "Heavily matted": "严重打结", "Dry or flaky": "干燥或脱皮", "Dandruff": "皮屑", "Redness": "发红", "Scabs": "结痂", "Fleas": "跳蚤", "Relaxed": "放松", "Calm": "平静", "Friendly": "友好", "Playful": "爱玩", "Energetic": "活泼", "Vocal": "叫声大", "Curious": "好奇", "A bit nervous": "有点紧张", "Wriggly": "好动", "Impatient": "不耐烦", "Hissy": "会哈气", "Stressed": "紧张不安", "Spicy": "有攻击性", "Needed breaks": "需要休息", "Minor": "轻微", "Concern": "需注意"};const zw=w=>w.split(', ').map(x=>ZH[x]||x).join('、');
+const ZH={"Ears": "耳朵", "Nails": "指甲", "Paw pads": "肉垫", "Fur": "毛发", "Skin": "皮肤", "Behaviour": "表现", "Teeth": "牙齿", "Clean": "干净", "Trimmed": "已修剪", "Good": "良好", "Healthy": "健康", "Brushed": "已刷牙", "Slightly waxy": "轻微耳垢", "A little dirty": "有点脏", "Very dirty": "非常脏", "Red or itchy": "发红或发痒", "Smelly": "有异味", "A bit long": "稍长", "Overgrown": "过长", "Split or broken": "裂开或断裂", "Dry": "干燥", "Fur overgrown": "毛发过长", "Cracked": "干裂", "Sore": "疼痛", "Some tangles": "轻微打结", "Greasy": "油腻", "Heavy shedding": "掉毛严重", "Matted": "打结", "Heavily matted": "严重打结", "Dry or flaky": "干燥或脱皮", "Dandruff": "皮屑", "Redness": "发红", "Scabs": "结痂", "Fleas": "跳蚤", "Relaxed": "放松", "Calm": "平静", "Friendly": "友好", "Playful": "爱玩", "Energetic": "活泼", "Vocal": "叫声大", "Curious": "好奇", "A bit nervous": "有点紧张", "Wriggly": "好动", "Impatient": "不耐烦", "Hissy": "会哈气", "Stressed": "紧张不安", "Spicy": "有攻击性", "Needed breaks": "需要休息", "Spa": "水疗", "Done": "已完成", "Minor": "轻微", "Concern": "需注意"};const zw=w=>w.split(', ').map(x=>ZH[x]||x).join('、');
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function wrap(c,text,max){const out=[];String(text).split('\n').forEach(par=>{const ws=par.split(/\s+/).filter(Boolean);if(!ws.length){out.push('');return}let line='';ws.forEach(w=>{const t=line?line+' '+w:w;if(c.measureText(t).width<=max||!line)line=t;else{out.push(line);line=w}});out.push(line)});return out}
 function fit(c,img,x,y,w,h,r){const iw=img.naturalWidth,ih=img.naturalHeight;if(!iw)return;c.save();rr(c,x,y,w,h,r);c.clip();c.fillStyle='#f3f5f6';c.fillRect(x,y,w,h);const s=Math.min(w/iw,h/ih),dw=iw*s,dh=ih*s;c.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);c.restore();return [x+(w-dw)/2,y+(h-dh)/2,dw,dh]}
@@ -251,6 +252,7 @@ function render(c){
  head('Groomer\u2019s check','美容师检查');y+=4;
  const rows=H.map(h=>{const s=d.health[h.k];return {label:h.label,word:tagWord(h,s),L:LV[s.level],note:s.note}});
  if(d.tb.done)rows.splice(rows.length-1,0,{label:'Teeth',word:'Brushed',L:LV.good,note:d.tb.note});
+ if(d.spa.done)rows.splice(rows.length-1,0,{label:'Spa',word:'Done',L:LV.good,note:d.spa.note});
  const Z=zhOn(),RH=Z?54:44;rows.forEach(r=>{const L=r.L,s=r,word=Z?r.word+' · '+zw(r.word):r.word;
   c.font=`800 13px ${F}`;const chipW=c.measureText(word).width+35;
   let nx=P+14+96+chipW+12,nw=W-P-14-nx;const below=nw<170;if(below){nx=P+14+96;nw=W-P-14-nx}c.font=`400 14px ${F}`;const nl=s.note?wrap(c,s.note,nw):[];
@@ -276,7 +278,7 @@ function collect(){
  const g=$('groomer').value.trim();
  const sub=[$('name').value.trim(),$('service').value.trim(),dt,g?'Groomer: '+g:''].filter(Boolean).join(' · ');
  const ok=i=>i&&i.complete&&i.naturalWidth?i:null;
- return {sub,before:ok(photos.before),after:ok(photos.after),done:isFull()?$('done').value.trim():'',notes:$('notes').value.trim(),tips:$('tips').value.trim(),next:$('next').value.trim(),health:st,tb:{done:tb.done,note:tb.done?tb.note.trim():''}};
+ return {sub,before:ok(photos.before),after:ok(photos.after),done:isFull()?$('done').value.trim():'',notes:$('notes').value.trim(),tips:$('tips').value.trim(),next:$('next').value.trim(),health:st,tb:{done:tb.done,note:tb.done?tb.note.trim():''},spa:{done:spa.done,note:spa.done?spa.note.trim():''}};
 }
 async function make(){snowSeed=1+Math.floor(Math.random()*2147483000);
  $('make').disabled=true;$('make').textContent='Creating…';
@@ -288,11 +290,11 @@ async function make(){snowSeed=1+Math.floor(Math.random()*2147483000);
  cv.toBlob(b=>{outBlob=b;const u=URL.createObjectURL(b);const o=$('out');if(o.dataset.u)URL.revokeObjectURL(o.dataset.u);o.dataset.u=u;o.src=u;$('msg').textContent='';$('pv').classList.add('on');$('pv').scrollTop=0;$('make').disabled=false;$('make').textContent='Create report'},'image/jpeg',0.92);
 }
 function fname(){const n=$('name').value.trim().replace(/[^\w-]+/g,'-')||'cat';return `TPW-report-${n}-${$('date').value||today()}.jpg`}
-$('make').addEventListener('click',()=>{const nopick=H.filter(h=>st[h.k].level!=='good'&&!st[h.k].words.length&&!st[h.k].other);nopick.forEach(h=>document.querySelector(`[data-c="${h.k}"]`).classList.add('bad'));const miss=H.filter(h=>st[h.k].other&&!st[h.k].note.trim());miss.forEach(h=>document.querySelector(`[data-n="${h.k}"]`).classList.add('bad'));const first=H.find(h=>nopick.includes(h)||miss.includes(h));if(first){const f=nopick.includes(first)?document.querySelector(`[data-c="${first.k}"]`):document.querySelector(`[data-n="${first.k}"]`);f.scrollIntoView({block:'center',behavior:'smooth'});if(f.focus)f.focus({preventScroll:true});return}make().catch(()=>{$('make').disabled=false;$('make').textContent='Create report'})});
+$('make').addEventListener('click',()=>{if(spa.done&&!spa.note.trim()){const f=$('spaNote');f.classList.add('bad');f.scrollIntoView({block:'center',behavior:'smooth'});f.focus({preventScroll:true});return}const nopick=H.filter(h=>st[h.k].level!=='good'&&!st[h.k].words.length&&!st[h.k].other);nopick.forEach(h=>document.querySelector(`[data-c="${h.k}"]`).classList.add('bad'));const miss=H.filter(h=>st[h.k].other&&!st[h.k].note.trim());miss.forEach(h=>document.querySelector(`[data-n="${h.k}"]`).classList.add('bad'));const first=H.find(h=>nopick.includes(h)||miss.includes(h));if(first){const f=nopick.includes(first)?document.querySelector(`[data-c="${first.k}"]`):document.querySelector(`[data-n="${first.k}"]`);f.scrollIntoView({block:'center',behavior:'smooth'});if(f.focus)f.focus({preventScroll:true});return}make().catch(()=>{$('make').disabled=false;$('make').textContent='Create report'})});
 $('back').addEventListener('click',()=>$('pv').classList.remove('on'));
 let dl=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(x=>{dl=x}).catch(()=>{})}catch(e){}
 $('save').addEventListener('click',async()=>{if(!outBlob)return;if(dl){try{await dl.save({filename:fname(),data:outBlob});$('msg').textContent='Saved.';return}catch(e){$('msg').textContent='Not saved. Press and hold the image to save it instead.';return}}const a=document.createElement('a');a.href=$('out').src;a.download=fname();document.body.appendChild(a);a.click();a.remove();$('msg').textContent='If nothing downloaded, press and hold the image to save it.'});
-function resetAll(){lang=DEFAULT_LANG;drawLang();tb={done:false,note:''};drawTb();['name','service','done','notes','tips','next'].forEach(i=>$(i).value='');$('date').value=today();setPhoto('before',null);setPhoto('after',null);document.querySelectorAll('.ph input').forEach(i=>i.value='');resetHealth();drawSvc();$('pv').classList.remove('on');window.scrollTo(0,0)}
+function resetAll(){spa={done:false,note:''};drawSpa();lang=DEFAULT_LANG;drawLang();tb={done:false,note:''};drawTb();['name','service','done','notes','tips','next'].forEach(i=>$(i).value='');$('date').value=today();setPhoto('before',null);setPhoto('after',null);document.querySelectorAll('.ph input').forEach(i=>i.value='');resetHealth();drawSvc();$('pv').classList.remove('on');window.scrollTo(0,0)}
 function confirmReset(btn,label){let armed=false,t;btn.addEventListener('click',()=>{if(armed){clearTimeout(t);armed=false;btn.textContent=label;resetAll();return}armed=true;btn.textContent='Tap again to clear everything';t=setTimeout(()=>{armed=false;btn.textContent=label},3000)})}
 confirmReset($('reset'),'Start a new report');confirmReset($('newr'),'New report');
 let tb={done:false,note:''};
@@ -300,6 +302,11 @@ function drawTb(){$('tbRow').innerHTML=`<div class="hh"><b>Toothbrushing <small>
 $('tbRow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tb.done=b.dataset.tb==='1';drawTb()});
 $('tbRow').addEventListener('input',e=>{if(e.target.id==='tbNote')tb.note=e.target.value});
 drawTb();
+let spa={done:false,note:''};
+function drawSpa(){$('spaRow').innerHTML=`<div class="hh"><b>Spa <small>(extra)</small></b></div><div class="chips"><button type="button" class="chip" data-spa="0" aria-pressed="${!spa.done}">No spa</button><button type="button" class="chip" data-spa="1" aria-pressed="${spa.done}">Spa done</button></div>${spa.done?`<input type="text" id="spaNote" class="req minor" value="${esc(spa.note)}" placeholder="Required: what was done, e.g. mud mask" aria-label="Spa, what was done (required)" aria-required="true"><p class="reqmsg">Please say what was done in the spa.</p>`:'<p class="hint">Only shows on the report when a spa was done.</p>'}`}
+$('spaRow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;spa.done=b.dataset.spa==='1';drawSpa();if(spa.done){const i=$('spaNote');i&&i.focus()}});
+$('spaRow').addEventListener('input',e=>{if(e.target.id==='spaNote'){spa.note=e.target.value;e.target.classList.remove('bad')}});
+drawSpa();
 function drawLang(){$('langChips').innerHTML=[['en','English'],['en+zh','English + 中文']].map(([k,t])=>`<button type="button" class="chip" data-lang="${k}" aria-pressed="${lang===k}">${t}</button>`).join('')}
 $('langChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.lang;drawLang()});drawLang();
 $('groomer').value=store.get('tpw-groomer');$('date').value=today();resetHealth();drawSvc();

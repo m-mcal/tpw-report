@@ -1,10 +1,11 @@
 /**
  * TPW Grooming Report log
- * Paste this into the Google Sheet's Extensions > Apps Script, then deploy as a web app.
+ * Standalone Apps Script project, deployed as a web app. Writes to the sheet below.
  * Each "Create report" on the form adds one row to the "Reports" tab.
  * If the groomer goes back, edits and creates again, the same row is updated (matched by Report ID).
  * No photos are sent: only the form's text and choices.
  */
+const SPREADSHEET_ID = '1cdSO8GJithGWcLrCHucQiuBdciDsIVD8U4vgJqHDOWo'; // TPW Grooming Report Log
 const SHEET_NAME = 'Reports';
 const LOG_KEY = 'tpw-report-log-7Qx2'; // must match LOG_KEY in index.html
 
@@ -22,7 +23,7 @@ function doPost(e) {
     };
     const pairs = data.fields.map(p => [String(p[0]), clean(p[1])]);
 
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
     const sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
 
     // Header row: keep existing columns, add any new ones on the right

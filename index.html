@@ -141,6 +141,7 @@ const H=[
  {k:'nails',label:'Nails',good:'Trimmed',minor:['A bit long'],concern:['Overgrown','Split or broken']},
  {k:'pads',label:'Paw pads',good:'Good',minor:['Dry','Fur overgrown'],concern:['Cracked','Sore']},
  {k:'fur',label:'Fur',good:'Good',minor:['Some tangles','Greasy','Heavy shedding'],concern:['Matted','Heavily matted']},
+ {k:'eyes',label:'Eyes',good:'Clean',minor:['Dry','Sore','Dirty'],concern:[]},
  {k:'skin',label:'Skin',good:'Healthy',minor:['Dry or flaky','Dandruff'],concern:['Redness','Scabs','Fleas']},
  {k:'beh',label:'Behaviour',good:'Good',goodOpts:['Relaxed','Calm','Friendly','Playful','Energetic','Vocal','Curious'],minor:['A bit nervous','Wriggly','Impatient','Hissy'],concern:['Stressed','Spicy','Needed breaks']}
 ];
@@ -162,13 +163,13 @@ function drawHealth(){
 }
 $('health').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.l){const h=H.find(x=>x.k===b.dataset.k),s=st[h.k];if(s.level!==b.dataset.l){s.level=b.dataset.l;s.other=false;s.words=[]}drawHealth()}
+ if(b.dataset.l){const h=H.find(x=>x.k===b.dataset.k),s=st[h.k];if(s.level!==b.dataset.l){s.level=b.dataset.l;s.other=s.level==='concern'&&!h.concern.length;s.words=[]}drawHealth()}
  else if(b.dataset.w){const s=st[b.dataset.w];if(b.dataset.v===''){s.other=!s.other}else{const v=b.dataset.v;s.words=s.words.includes(v)?s.words.filter(x=>x!==v):[...s.words,v]}drawHealth();if(s.other){const i=document.querySelector(`[data-n="${b.dataset.w}"]`);i&&i.focus()}}
 });
 $('health').addEventListener('input',e=>{const t=e.target;if(t.dataset.n){st[t.dataset.n].note=t.value;t.classList.remove('bad')}});
 $('health2').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.l){const h=H.find(x=>x.k===b.dataset.k),s=st[h.k];if(s.level!==b.dataset.l){s.level=b.dataset.l;s.other=false;s.words=[]}drawHealth()}
+ if(b.dataset.l){const h=H.find(x=>x.k===b.dataset.k),s=st[h.k];if(s.level!==b.dataset.l){s.level=b.dataset.l;s.other=s.level==='concern'&&!h.concern.length;s.words=[]}drawHealth()}
  else if(b.dataset.w){const s=st[b.dataset.w];if(b.dataset.v===''){s.other=!s.other}else{const v=b.dataset.v;s.words=s.words.includes(v)?s.words.filter(x=>x!==v):[...s.words,v]}drawHealth();if(s.other){const i=document.querySelector(`[data-n="${b.dataset.w}"]`);i&&i.focus()}}
 });
 $('health2').addEventListener('input',e=>{const t=e.target;if(t.dataset.n){st[t.dataset.n].note=t.value;t.classList.remove('bad')}});
@@ -224,7 +225,7 @@ const W=600,P=32,F="'Nunito','PingFang SC','Noto Sans CJK SC','Noto Sans SC','Mi
 /* ADMIN SETTING: report language each new report starts on. 'en' or 'en+zh'. Groomers can still switch per report. */
 const DEFAULT_LANG='en';
 let lang=DEFAULT_LANG;const zhOn=()=>lang==='en+zh';
-const ZH={"Ears": "耳朵", "Nails": "指甲", "Paw pads": "肉垫", "Fur": "毛发", "Skin": "皮肤", "Behaviour": "表现", "Teeth": "牙齿", "Clean": "干净", "Trimmed": "已修剪", "Good": "良好", "Healthy": "健康", "Brushed": "已刷牙", "Slightly waxy": "轻微耳垢", "A little dirty": "有点脏", "Very dirty": "非常脏", "Red or itchy": "发红或发痒", "Smelly": "有异味", "A bit long": "稍长", "Overgrown": "过长", "Split or broken": "裂开或断裂", "Dry": "干燥", "Fur overgrown": "毛发过长", "Cracked": "干裂", "Sore": "疼痛", "Some tangles": "轻微打结", "Greasy": "油腻", "Heavy shedding": "掉毛严重", "Matted": "打结", "Heavily matted": "严重打结", "Dry or flaky": "干燥或脱皮", "Dandruff": "皮屑", "Redness": "发红", "Scabs": "结痂", "Fleas": "跳蚤", "Relaxed": "放松", "Calm": "平静", "Friendly": "友好", "Playful": "爱玩", "Energetic": "活泼", "Vocal": "叫声大", "Curious": "好奇", "A bit nervous": "有点紧张", "Wriggly": "好动", "Impatient": "不耐烦", "Hissy": "会哈气", "Stressed": "紧张不安", "Spicy": "有攻击性", "Needed breaks": "需要休息", "Spa": "水疗", "Done": "已完成", "Minor": "轻微", "Concern": "需注意"};const zw=w=>w.split(', ').map(x=>ZH[x]||x).join('、');
+const ZH={"Ears": "耳朵", "Nails": "指甲", "Paw pads": "肉垫", "Fur": "毛发", "Skin": "皮肤", "Behaviour": "表现", "Teeth": "牙齿", "Clean": "干净", "Trimmed": "已修剪", "Good": "良好", "Healthy": "健康", "Brushed": "已刷牙", "Slightly waxy": "轻微耳垢", "A little dirty": "有点脏", "Very dirty": "非常脏", "Red or itchy": "发红或发痒", "Smelly": "有异味", "A bit long": "稍长", "Overgrown": "过长", "Split or broken": "裂开或断裂", "Dry": "干燥", "Fur overgrown": "毛发过长", "Cracked": "干裂", "Sore": "疼痛", "Some tangles": "轻微打结", "Greasy": "油腻", "Heavy shedding": "掉毛严重", "Matted": "打结", "Heavily matted": "严重打结", "Dry or flaky": "干燥或脱皮", "Dandruff": "皮屑", "Redness": "发红", "Scabs": "结痂", "Fleas": "跳蚤", "Relaxed": "放松", "Calm": "平静", "Friendly": "友好", "Playful": "爱玩", "Energetic": "活泼", "Vocal": "叫声大", "Curious": "好奇", "A bit nervous": "有点紧张", "Wriggly": "好动", "Impatient": "不耐烦", "Hissy": "会哈气", "Stressed": "紧张不安", "Spicy": "有攻击性", "Needed breaks": "需要休息", "Eyes": "眼睛", "Dirty": "脏", "Spa": "水疗", "Done": "已完成", "Minor": "轻微", "Concern": "需注意"};const zw=w=>w.split(', ').map(x=>ZH[x]||x).join('、');
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function wrap(c,text,max){const out=[];String(text).split('\n').forEach(par=>{const ws=par.split(/\s+/).filter(Boolean);if(!ws.length){out.push('');return}let line='';ws.forEach(w=>{const t=line?line+' '+w:w;if(c.measureText(t).width<=max||!line)line=t;else{out.push(line);line=w}});out.push(line)});return out}
 function fit(c,img,x,y,w,h,r){const iw=img.naturalWidth,ih=img.naturalHeight;if(!iw)return;c.save();rr(c,x,y,w,h,r);c.clip();c.fillStyle='#f3f5f6';c.fillRect(x,y,w,h);const s=Math.min(w/iw,h/ih),dw=iw*s,dh=ih*s;c.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);c.restore();return [x+(w-dw)/2,y+(h-dh)/2,dw,dh]}

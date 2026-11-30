@@ -85,7 +85,7 @@ div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
       <p class="pickmsg">Please pick a service.</p>
       <div class="h" id="svcOtherWrap" hidden style="border:0;padding:0"><input type="text" id="service" class="req minor" placeholder="Required: what was done, e.g. nail trim" autocomplete="off" aria-label="Other service, what was done (required)" aria-required="true"><p class="reqmsg">Please type what service was done.</p></div>
     </div>
-    <div class="f" style="display:flex;flex-direction:column;gap:6px"><span>Report language</span><div class="chips" id="langChips"></div></div>
+    <div class="f" hidden style="display:flex;flex-direction:column;gap:6px"><span>Report language</span><div class="chips" id="langChips"></div></div>
     <label class="f">Groomer <input type="text" id="groomer" placeholder="Your name" autocomplete="off"></label>
     <label class="f">Date <input type="date" id="date"></label>
   </section>
@@ -120,7 +120,7 @@ div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
   </section>
   <button type="button" class="big" id="make">Create report</button>
   <button type="button" class="big ghost" id="reset">Start a new report</button>
-  <p class="hint" style="text-align:center">Form version 30 Nov 2026 · 4</p>
+  <p class="hint" style="text-align:center">Form version 30 Nov 2026 · 5</p>
 </main>
 
 <div id="pv" role="dialog" aria-label="Report preview">
@@ -228,7 +228,7 @@ const logo=new Image();logo.src=document.querySelector('.top img').src;
 const DISCLAIMER="We're pet lovers, not veterinarians or certified behaviourists. This post-grooming report is shared for the owner's reference and information only, is not professional advice, and should not replace guidance from a vet or qualified trainer. The Pets Workshop accepts no liability for actions taken based on this report.";
 const W=600,P=32,F="'Nunito','PingFang SC','Noto Sans CJK SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif";
 /* ADMIN SETTING: report language each new report starts on. 'en' or 'en+zh'. Groomers can still switch per report. */
-const DEFAULT_LANG='en';
+const DEFAULT_LANG='en+zh';
 let lang=DEFAULT_LANG;const zhOn=()=>lang==='en+zh';
 const ZH={"Ears": "耳朵", "Nails": "指甲", "Paw pads": "肉垫", "Fur": "毛发", "Skin": "皮肤", "Behaviour": "表现", "Teeth": "牙齿", "Clean": "干净", "Trimmed": "已修剪", "Good": "良好", "Healthy": "健康", "Brushed": "已刷牙", "Slightly waxy": "轻微耳垢", "A little dirty": "有点脏", "Very dirty": "非常脏", "Red or itchy": "发红或发痒", "Smelly": "有异味", "A bit long": "稍长", "Overgrown": "过长", "Split or broken": "裂开或断裂", "Dry": "干燥", "Fur overgrown": "毛发过长", "Cracked": "干裂", "Sore": "疼痛", "Some tangles": "轻微打结", "Greasy": "油腻", "Heavy shedding": "掉毛严重", "Matted": "打结", "Heavily matted": "严重打结", "Dry or flaky": "干燥或脱皮", "Dandruff": "皮屑", "Redness": "发红", "Scabs": "结痂", "Fleas": "跳蚤", "Relaxed": "放松", "Calm": "平静", "Friendly": "友好", "Playful": "爱玩", "Energetic": "活泼", "Vocal": "叫声大", "Curious": "好奇", "A bit nervous": "有点紧张", "Wriggly": "好动", "Impatient": "不耐烦", "Hissy": "会哈气", "Stressed": "紧张不安", "Spicy": "有攻击性", "Needed breaks": "需要休息", "Cleaned": "已清洁", "Tidied": "已修整", "Eyes": "眼睛", "Dirty": "脏", "Spa": "水疗", "Done": "已完成", "Minor": "轻微", "Concern": "需注意"};const zw=w=>w.split(', ').map(x=>ZH[x]||x).join('、');
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
@@ -331,7 +331,7 @@ function logReport(){try{if(!LOG_URL)return;const d=collect(),now=new Date();con
  fetch(LOG_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:LOG_KEY,fields:f})}).catch(()=>{});
 }catch(e){}}
 /* ---------- update check: tells groomers when a newer version is live ---------- */
-const APP_VERSION='30 Nov 2026 · 4';
+const APP_VERSION='30 Nov 2026 · 5';
 async function checkUpdate(){try{if(!/^https?:$/.test(location.protocol)||location.hostname.endsWith('claude.ai')||location.hostname.endsWith('claudeusercontent.com'))return;const base=location.href.split('#')[0].split('?')[0];const r=await fetch(base+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_VERSION='([^']+)'/);if(m&&m[1]!==APP_VERSION)$('upd').hidden=false}catch(e){}}
 $('updBtn').addEventListener('click',()=>{const base=location.href.split('#')[0].split('?')[0];location.replace(base+'?v='+Date.now())});
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});

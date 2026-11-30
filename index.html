@@ -120,7 +120,7 @@ div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
   </section>
   <button type="button" class="big" id="make">Create report</button>
   <button type="button" class="big ghost" id="reset">Start a new report</button>
-  <p class="hint" style="text-align:center">Form version 30 Nov 2026 · 2</p>
+  <p class="hint" style="text-align:center">Form version 30 Nov 2026 · 3</p>
 </main>
 
 <div id="pv" role="dialog" aria-label="Report preview">
@@ -224,6 +224,8 @@ const THEMES={
 const festive='christmas';
 
 const logo=new Image();logo.src=document.querySelector('.top img').src;
+/* Small print at the bottom of every report (Mark, 30 Nov 2026) */
+const DISCLAIMER="We're pet lovers, not veterinarians or certified behaviourists. This post-grooming report is shared for the owner's reference and information only, is not professional advice, and should not replace guidance from a vet or qualified trainer. The Pets Workshop accepts no liability for actions taken based on this report.";
 const W=600,P=32,F="'Nunito','PingFang SC','Noto Sans CJK SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif";
 /* ADMIN SETTING: report language each new report starts on. 'en' or 'en+zh'. Groomers can still switch per report. */
 const DEFAULT_LANG='en';
@@ -276,7 +278,8 @@ function render(c){
   c.fillStyle='#111';c.font=`800 22px ${F}`;nv.forEach(l=>{c.fillText(l,P+20,by);by+=28});
   c.textAlign='right';c.textBaseline='middle';c.fillStyle='#47535c';c.font=`700 14px ${F}`;if(zhOn()){c.fillText('Reach out to us',W-P-20,y+bh/2-18);c.fillText('to book!',W-P-20,y+bh/2+1);c.fillText('欢迎联系我们预约！',W-P-20,y+bh/2+20)}else{c.fillText('Reach out to us',W-P-20,y+bh/2-10);c.fillText('to book!',W-P-20,y+bh/2+10)}c.textAlign='left';c.textBaseline='top';
   y+=bh}
- return y+28;
+ y+=22;c.strokeStyle='#e1e4e7';c.lineWidth=1;c.beginPath();c.moveTo(P,y);c.lineTo(W-P,y);c.stroke();y+=12;c.textAlign='left';c.textBaseline='top';c.fillStyle='#6b7680';c.font=`400 11.5px ${F}`;wrap(c,DISCLAIMER,cw).forEach(l=>{c.fillText(l,P,y);y+=16});
+ return y+20;
 }
 function collect(){
  const ds=$('date').value;let dt='';if(ds){const [Y,M,D]=ds.split('-').map(Number);dt=new Date(Y,M-1,D).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}
@@ -315,7 +318,7 @@ drawSpa();
 function drawLang(){$('langChips').innerHTML=[['en','English'],['en+zh','English + 中文']].map(([k,t])=>`<button type="button" class="chip" data-lang="${k}" aria-pressed="${lang===k}">${t}</button>`).join('')}
 $('langChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.lang;drawLang()});drawLang();
 /* ---------- update check: tells groomers when a newer version is live ---------- */
-const APP_VERSION='30 Nov 2026 · 2';
+const APP_VERSION='30 Nov 2026 · 3';
 async function checkUpdate(){try{if(!/^https?:$/.test(location.protocol)||location.hostname.endsWith('claude.ai')||location.hostname.endsWith('claudeusercontent.com'))return;const base=location.href.split('#')[0].split('?')[0];const r=await fetch(base+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_VERSION='([^']+)'/);if(m&&m[1]!==APP_VERSION)$('upd').hidden=false}catch(e){}}
 $('updBtn').addEventListener('click',()=>{const base=location.href.split('#')[0].split('?')[0];location.replace(base+'?v='+Date.now())});
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});

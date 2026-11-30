@@ -79,9 +79,9 @@ div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
     <h2 id="s1">Details</h2>
     <label class="f">Cat's name <input type="text" id="name" placeholder="Optional, e.g. Mochi" autocomplete="off"></label>
     <div class="f" style="display:flex;flex-direction:column;gap:6px">
-      <label class="f" for="service">Service</label>
+      <span>Service</span>
       <div class="chips" id="svcChips"></div>
-      <input type="text" id="service" placeholder="e.g. Full groom" autocomplete="off">
+      <div class="h" id="svcOtherWrap" hidden style="border:0;padding:0"><input type="text" id="service" class="req minor" placeholder="Required: what was done, e.g. nail trim" autocomplete="off" aria-label="Other service, what was done (required)" aria-required="true"><p class="reqmsg">Please type what service was done.</p></div>
     </div>
     <div class="f" style="display:flex;flex-direction:column;gap:6px"><span>Report language</span><div class="chips" id="langChips"></div></div>
     <label class="f">Groomer <input type="text" id="groomer" placeholder="Your name" autocomplete="off"></label>
@@ -146,7 +146,7 @@ const H=[
  {k:'beh',label:'Behaviour',good:'Good',goodOpts:['Relaxed','Calm','Friendly','Playful','Energetic','Vocal','Curious'],minor:['A bit nervous','Wriggly','Impatient','Hissy'],concern:['Stressed','Spicy','Needed breaks']}
 ];
 const LV={good:{name:'Good',bg:'#dcefe4',fg:'#1d5c38',dot:'#2e8b57'},minor:{name:'Minor',bg:'#fdf1cc',fg:'#6b4a00',dot:'#e0a100'},concern:{name:'Concern',bg:'#fbdcdc',fg:'#8f1a1a',dot:'#c62828'}};
-const SVC=['Basic groom','Full groom','Nail trim','Bath'];
+const SVC=['Basic groom','Full groom','Bath','Other'];let svc='';
 let st={}, photos={before:null,after:null}, outBlob=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -175,9 +175,9 @@ $('health2').addEventListener('click',e=>{
 $('health2').addEventListener('input',e=>{const t=e.target;if(t.dataset.n){st[t.dataset.n].note=t.value;t.classList.remove('bad')}});
 
 const isFull=()=>/full/i.test($('service').value);
-function drawSvc(){const v=$('service').value.trim();$('doneCard').hidden=!isFull();$('svcChips').innerHTML=SVC.map(s=>`<button type="button" class="chip" data-s="${s}" aria-pressed="${v===s}">${s}</button>`).join('')}
-$('svcChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('service').value=b.dataset.s;drawSvc()});
-$('service').addEventListener('input',drawSvc);
+function drawSvc(){$('svcOtherWrap').hidden=svc!=='Other';$('doneCard').hidden=!isFull();$('svcChips').innerHTML=SVC.map(s=>`<button type="button" class="chip" data-s="${s}" aria-pressed="${svc===s}">${s}</button>`).join('')}
+$('svcChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const was=svc;svc=b.dataset.s;if(svc==='Other'){if(was!=='Other')$('service').value=''}else $('service').value=svc;drawSvc();if(svc==='Other')$('service').focus()});
+$('service').addEventListener('input',()=>{$('service').classList.remove('bad');drawSvc()});
 $('groomer').addEventListener('input',()=>store.set('tpw-groomer',$('groomer').value));
 
 function setPhoto(which,file){
@@ -292,11 +292,11 @@ async function make(){snowSeed=1+Math.floor(Math.random()*2147483000);
  cv.toBlob(b=>{outBlob=b;const u=URL.createObjectURL(b);const o=$('out');if(o.dataset.u)URL.revokeObjectURL(o.dataset.u);o.dataset.u=u;o.src=u;$('msg').textContent='';$('pv').classList.add('on');$('pv').scrollTop=0;$('make').disabled=false;$('make').textContent='Create report'},'image/jpeg',0.92);
 }
 function fname(){const n=$('name').value.trim().replace(/[^\w-]+/g,'-')||'cat';return `TPW-report-${n}-${$('date').value||today()}.jpg`}
-$('make').addEventListener('click',()=>{if(spa.done&&!spa.note.trim()){const f=$('spaNote');f.classList.add('bad');f.scrollIntoView({block:'center',behavior:'smooth'});f.focus({preventScroll:true});return}const nopick=H.filter(h=>(st[h.k].level==='minor'||st[h.k].level==='concern')&&!st[h.k].words.length&&!st[h.k].other);nopick.forEach(h=>document.querySelector(`[data-c="${h.k}"]`).classList.add('bad'));const miss=H.filter(h=>st[h.k].other&&!st[h.k].note.trim());miss.forEach(h=>document.querySelector(`[data-n="${h.k}"]`).classList.add('bad'));const first=H.find(h=>nopick.includes(h)||miss.includes(h));if(first){const f=nopick.includes(first)?document.querySelector(`[data-c="${first.k}"]`):document.querySelector(`[data-n="${first.k}"]`);f.scrollIntoView({block:'center',behavior:'smooth'});if(f.focus)f.focus({preventScroll:true});return}make().catch(()=>{$('make').disabled=false;$('make').textContent='Create report'})});
+$('make').addEventListener('click',()=>{if(svc==='Other'&&!$('service').value.trim()){const f=$('service');f.classList.add('bad');f.scrollIntoView({block:'center',behavior:'smooth'});f.focus({preventScroll:true});return}if(spa.done&&!spa.note.trim()){const f=$('spaNote');f.classList.add('bad');f.scrollIntoView({block:'center',behavior:'smooth'});f.focus({preventScroll:true});return}const nopick=H.filter(h=>(st[h.k].level==='minor'||st[h.k].level==='concern')&&!st[h.k].words.length&&!st[h.k].other);nopick.forEach(h=>document.querySelector(`[data-c="${h.k}"]`).classList.add('bad'));const miss=H.filter(h=>st[h.k].other&&!st[h.k].note.trim());miss.forEach(h=>document.querySelector(`[data-n="${h.k}"]`).classList.add('bad'));const first=H.find(h=>nopick.includes(h)||miss.includes(h));if(first){const f=nopick.includes(first)?document.querySelector(`[data-c="${first.k}"]`):document.querySelector(`[data-n="${first.k}"]`);f.scrollIntoView({block:'center',behavior:'smooth'});if(f.focus)f.focus({preventScroll:true});return}make().catch(()=>{$('make').disabled=false;$('make').textContent='Create report'})});
 $('back').addEventListener('click',()=>$('pv').classList.remove('on'));
 let dl=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(x=>{dl=x}).catch(()=>{})}catch(e){}
 $('save').addEventListener('click',async()=>{if(!outBlob)return;if(dl){try{await dl.save({filename:fname(),data:outBlob});$('msg').textContent='Saved.';return}catch(e){$('msg').textContent='Not saved. Press and hold the image to save it instead.';return}}const a=document.createElement('a');a.href=$('out').src;a.download=fname();document.body.appendChild(a);a.click();a.remove();$('msg').textContent='If nothing downloaded, press and hold the image to save it.'});
-function resetAll(){spa={done:false,note:''};drawSpa();lang=DEFAULT_LANG;drawLang();tb={done:false,note:''};drawTb();['name','service','done','notes','tips','next'].forEach(i=>$(i).value='');$('date').value=today();setPhoto('before',null);setPhoto('after',null);document.querySelectorAll('.ph input').forEach(i=>i.value='');resetHealth();drawSvc();$('pv').classList.remove('on');window.scrollTo(0,0)}
+function resetAll(){svc='';spa={done:false,note:''};drawSpa();lang=DEFAULT_LANG;drawLang();tb={done:false,note:''};drawTb();['name','service','done','notes','tips','next'].forEach(i=>$(i).value='');$('date').value=today();setPhoto('before',null);setPhoto('after',null);document.querySelectorAll('.ph input').forEach(i=>i.value='');resetHealth();drawSvc();$('pv').classList.remove('on');window.scrollTo(0,0)}
 function confirmReset(btn,label){let armed=false,t;btn.addEventListener('click',()=>{if(armed){clearTimeout(t);armed=false;btn.textContent=label;resetAll();return}armed=true;btn.textContent='Tap again to clear everything';t=setTimeout(()=>{armed=false;btn.textContent=label},3000)})}
 confirmReset($('reset'),'Start a new report');confirmReset($('newr'),'New report');
 let tb={done:false,note:''};

@@ -26,7 +26,8 @@ main{max-width:560px;margin:0 auto;padding:16px 14px calc(32px + env(safe-area-i
 .card h2{margin:0;font-size:18px;font-weight:800}
 label.f{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px;color:var(--muted)}
 input[type=text],input[type=date],textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;width:100%}
-textarea{min-height:84px;resize:vertical}
+textarea{min-height:84px;resize:none;overflow:hidden;line-height:1.45}
+textarea.one{min-height:46px}
 input[type=date]{-webkit-appearance:none;appearance:none;display:block;max-width:100%;text-align:left;line-height:1.3}
 input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 input[type=date]::-webkit-calendar-picker-indicator{opacity:.6}
@@ -53,7 +54,7 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid #111;outline-o
 .seg button[aria-pressed=true][data-l=good]{background:#dcefe4;border-color:#2e8b57;color:#1d5c38}
 .seg button[aria-pressed=true][data-l=minor]{background:#fdf1cc;border-color:#e0a100;color:#6b4a00}
 .seg button[aria-pressed=true][data-l=concern]{background:#fbdcdc;border-color:#c62828;color:#8f1a1a}
-.h input.req{border-width:2px}.h input.req.minor{border-color:#e0a100;background:light-dark(#fffaeb,#2a2410)}.h input.req.concern{border-color:#c62828;background:light-dark(#fff5f5,#2a1414)}.h input.bad{outline:3px solid #c62828;outline-offset:1px}.reqmsg{display:none;margin:-4px 0 0;font-size:13px;font-weight:700;color:#c62828}.h input.bad+.reqmsg{display:block}
+.h :is(input,textarea).req{border-width:2px}.h :is(input,textarea).req.minor{border-color:#e0a100;background:light-dark(#fffaeb,#2a2410)}.h :is(input,textarea).req.concern{border-color:#c62828;background:light-dark(#fff5f5,#2a1414)}.h :is(input,textarea).bad{outline:3px solid #c62828;outline-offset:1px}.reqmsg{display:none;margin:-4px 0 0;font-size:13px;font-weight:700;color:#c62828}.h :is(input,textarea).bad+.reqmsg{display:block}
 .pick{margin:-2px 0 -4px;font-size:13px;font-weight:700;color:var(--muted)}.chips.bad{outline:3px solid #c62828;outline-offset:4px;border-radius:12px}.chips.bad+.pickmsg{display:block}.pickmsg{display:none;margin:-2px 0 0;font-size:13px;font-weight:700;color:#c62828}
 .tbrow{border-top:1px solid var(--line)}.hh small{font-weight:600;color:var(--muted);font-size:13px}
 div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
@@ -83,7 +84,7 @@ div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
       <span>Service</span>
       <div class="chips" id="svcChips"></div>
       <p class="pickmsg">Please pick a service.</p>
-      <div class="h" id="svcOtherWrap" hidden style="border:0;padding:0"><input type="text" id="service" class="req minor" placeholder="Required: what was done, e.g. nail trim" autocomplete="off" aria-label="Other service, what was done (required)" aria-required="true"><p class="reqmsg">Please type what service was done.</p></div>
+      <div class="h" id="svcOtherWrap" hidden style="border:0;padding:0"><textarea id="service" rows="1" class="one req minor" placeholder="Required: what was done, e.g. nail trim" aria-label="Other service, what was done (required)" aria-required="true"></textarea><p class="reqmsg">Please type what service was done.</p></div>
     </div>
     <div class="f" hidden style="display:flex;flex-direction:column;gap:6px"><span>Report language</span><div class="chips" id="langChips"></div></div>
     <label class="f">Groomer <input type="text" id="groomer" placeholder="Your name" autocomplete="off"></label>
@@ -116,11 +117,11 @@ div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
     <h2 id="s5">For the owner</h2>
     <label class="f">Extra notes <textarea id="notes" placeholder="Optional"></textarea></label>
     <label class="f">Home care tips <textarea id="tips" placeholder="Optional"></textarea></label>
-    <label class="f">Next recommended groom <input type="text" id="next" placeholder="e.g. In 6 weeks · around 8 Jan" autocomplete="off"></label>
+    <label class="f">Next recommended groom <textarea id="next" rows="1" class="one" placeholder="e.g. In 6 weeks · around 8 Jan"></textarea></label>
   </section>
   <button type="button" class="big" id="make">Create report</button>
   <button type="button" class="big ghost" id="reset">Start a new report</button>
-  <p class="hint" style="text-align:center">Form version 30 Nov 2026 · 5</p>
+  <p class="hint" style="text-align:center">Form version 30 Nov 2026 · 6</p>
 </main>
 
 <div id="pv" role="dialog" aria-label="Report preview">
@@ -151,6 +152,9 @@ const H=[
 const LV={good:{name:'Good',bg:'#dcefe4',fg:'#1d5c38',dot:'#2e8b57'},minor:{name:'Minor',bg:'#fdf1cc',fg:'#6b4a00',dot:'#e0a100'},concern:{name:'Concern',bg:'#fbdcdc',fg:'#8f1a1a',dot:'#c62828'}};
 const SVC=['Basic groom','Full groom','Bath','Other'];let svc='';
 let st={}, photos={before:null,after:null}, outBlob=null;
+const grow=t=>{if(!t.offsetParent)return;t.style.height='auto';t.style.height=(t.scrollHeight+3)+'px'};const growAll=()=>document.querySelectorAll('textarea').forEach(grow);
+document.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')grow(e.target)});
+document.addEventListener('click',()=>requestAnimationFrame(growAll));addEventListener('resize',()=>requestAnimationFrame(growAll));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -162,7 +166,7 @@ function drawHealth(){
   const seg=['good','minor','concern'].map(l=>`<button type="button" data-k="${h.k}" data-l="${l}" aria-pressed="${s.level===l}" aria-label="${h.label}: ${LV[l].name}"><span class="dot" style="background:${LV[l].dot}"></span>${s.level===l?LV[l].name:''}</button>`).join('')+(h.k!=='beh'?`<button type="button" data-k="${h.k}" data-l="skip" aria-pressed="${sk}" aria-label="${h.label}: not done, leave off the report">Skip</button>`:'');
   const chips=opts.length?`<p class="pick">${isG?'Optional: pick any that fit':'Pick at least one'}</p><div class="chips" data-c="${h.k}">${opts.map(o=>`<button type="button" class="chip" data-w="${h.k}" data-v="${esc(o)}" aria-pressed="${s.words.includes(o)}">${esc(o)}</button>`).join('')}${isG?'':`<button type="button" class="chip" data-w="${h.k}" data-v="" aria-pressed="${s.other}">Other…</button>`}</div>${isG?'':'<p class="pickmsg">Please pick what you found, or Other… and describe it.</p>'}`:'';
   const req=s.other;
-  return `<div class="h"><div class="hh"><b>${h.label}</b><div class="seg">${seg}</div></div>${chips}${sk?'<p class="hint">Not done. Left off the report.</p>':''}<input type="text" data-n="${h.k}"${sk?' hidden':''} class="${req?'req '+s.level:''}" value="${esc(s.note)}" placeholder="${req?'Required: describe what you found':'Note (optional)'}" aria-label="${h.label} note${req?' (required)':''}" ${req?'aria-required="true"':''}>${req?'<p class="reqmsg">Please describe what you found.</p>':''}</div>`});$('health').innerHTML=parts.slice(0,-1).join('');$('health2').innerHTML=parts[parts.length-1];
+  return `<div class="h"><div class="hh"><b>${h.label}</b><div class="seg">${seg}</div></div>${chips}${sk?'<p class="hint">Not done. Left off the report.</p>':''}<textarea rows="1" data-n="${h.k}"${sk?' hidden':''} class="one ${req?'req '+s.level:''}" placeholder="${req?'Required: describe what you found':'Note (optional)'}" aria-label="${h.label} note${req?' (required)':''}" ${req?'aria-required="true"':''}>${esc(s.note)}</textarea>${req?'<p class="reqmsg">Please describe what you found.</p>':''}</div>`});$('health').innerHTML=parts.slice(0,-1).join('');$('health2').innerHTML=parts[parts.length-1];growAll();
 }
 $('health').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
@@ -306,12 +310,12 @@ function resetAll(){reportId=newId();reportCreated='';svc='';spa={done:false,not
 function confirmReset(btn,label){let armed=false,t;btn.addEventListener('click',()=>{if(armed){clearTimeout(t);armed=false;btn.textContent=label;resetAll();return}armed=true;btn.textContent='Tap again to clear everything';t=setTimeout(()=>{armed=false;btn.textContent=label},3000)})}
 confirmReset($('reset'),'Start a new report');confirmReset($('newr'),'New report');
 let tb={done:false,note:''};
-function drawTb(){$('tbRow').innerHTML=`<div class="hh"><b>Toothbrushing <small>(extra)</small></b></div><div class="chips"><button type="button" class="chip" data-tb="0" aria-pressed="${!tb.done}">Not brushed</button><button type="button" class="chip" data-tb="1" aria-pressed="${tb.done}">Brushed</button></div>${tb.done?`<input type="text" id="tbNote" value="${esc(tb.note)}" placeholder="Note (optional)" aria-label="Toothbrushing note">`:'<p class="hint">Only shows on the report when brushed.</p>'}`}
+function drawTb(){$('tbRow').innerHTML=`<div class="hh"><b>Toothbrushing <small>(extra)</small></b></div><div class="chips"><button type="button" class="chip" data-tb="0" aria-pressed="${!tb.done}">Not brushed</button><button type="button" class="chip" data-tb="1" aria-pressed="${tb.done}">Brushed</button></div>${tb.done?`<textarea rows="1" id="tbNote" class="one" placeholder="Note (optional)" aria-label="Toothbrushing note">${esc(tb.note)}</textarea>`:'<p class="hint">Only shows on the report when brushed.</p>'}`}
 $('tbRow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tb.done=b.dataset.tb==='1';drawTb()});
 $('tbRow').addEventListener('input',e=>{if(e.target.id==='tbNote')tb.note=e.target.value});
 drawTb();
 let spa={done:false,note:''};
-function drawSpa(){$('spaRow').innerHTML=`<div class="hh"><b>Spa <small>(extra)</small></b></div><div class="chips"><button type="button" class="chip" data-spa="0" aria-pressed="${!spa.done}">No spa</button><button type="button" class="chip" data-spa="1" aria-pressed="${spa.done}">Spa done</button></div>${spa.done?`<input type="text" id="spaNote" class="req minor" value="${esc(spa.note)}" placeholder="Required: what was done, e.g. mud mask" aria-label="Spa, what was done (required)" aria-required="true"><p class="reqmsg">Please say what was done in the spa.</p>`:'<p class="hint">Only shows on the report when a spa was done.</p>'}`}
+function drawSpa(){$('spaRow').innerHTML=`<div class="hh"><b>Spa <small>(extra)</small></b></div><div class="chips"><button type="button" class="chip" data-spa="0" aria-pressed="${!spa.done}">No spa</button><button type="button" class="chip" data-spa="1" aria-pressed="${spa.done}">Spa done</button></div>${spa.done?`<textarea rows="1" id="spaNote" class="one req minor" placeholder="Required: what was done, e.g. mud mask" aria-label="Spa, what was done (required)" aria-required="true">${esc(spa.note)}</textarea><p class="reqmsg">Please say what was done in the spa.</p>`:'<p class="hint">Only shows on the report when a spa was done.</p>'}`}
 $('spaRow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;spa.done=b.dataset.spa==='1';drawSpa();if(spa.done){const i=$('spaNote');i&&i.focus()}});
 $('spaRow').addEventListener('input',e=>{if(e.target.id==='spaNote'){spa.note=e.target.value;e.target.classList.remove('bad')}});
 drawSpa();
@@ -331,7 +335,7 @@ function logReport(){try{if(!LOG_URL)return;const d=collect(),now=new Date();con
  fetch(LOG_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:LOG_KEY,fields:f})}).catch(()=>{});
 }catch(e){}}
 /* ---------- update check: tells groomers when a newer version is live ---------- */
-const APP_VERSION='30 Nov 2026 · 5';
+const APP_VERSION='30 Nov 2026 · 6';
 async function checkUpdate(){try{if(!/^https?:$/.test(location.protocol)||location.hostname.endsWith('claude.ai')||location.hostname.endsWith('claudeusercontent.com'))return;const base=location.href.split('#')[0].split('?')[0];const r=await fetch(base+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_VERSION='([^']+)'/);if(m&&m[1]!==APP_VERSION)$('upd').hidden=false}catch(e){}}
 $('updBtn').addEventListener('click',()=>{const base=location.href.split('#')[0].split('?')[0];location.replace(base+'?v='+Date.now())});
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});

@@ -5,3 +5,7 @@ Post-grooming report form for The Pets Workshop groomers. Open the page on a pho
 Everything runs on the phone: photos and notes are never uploaded anywhere.
 
 Festive photo touches are set in `index.html` (`const festive=...`, `christmas` or `off`).
+
+## Version 2 test (`v2/`)
+
+A separate test copy at https://m-mcal.github.io/tpw-report/v2/ for running several cats' reports at once. Each cat's report (photos included) is saved on the phone as you go, so you can switch between cats and nothing is lost if the page closes. The main form at the top level is unchanged.

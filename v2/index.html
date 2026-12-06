@@ -109,7 +109,7 @@ div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
     <p class="hint">Tap to see the report again, save it or make changes. These clear themselves after 2 days.</p>
     <div class="list" id="doneList"></div>
   </section>
-  <p class="hint" style="text-align:center">Version 2 test · 6 Dec 2026 · 2</p>
+  <p class="hint" style="text-align:center">Version 2 test · 6 Dec 2026 · 3</p>
 </main>
 <div class="sub" id="formBar" hidden><div class="in"><button type="button" id="toList">‹ All pets</button><span class="who" id="who"></span><span class="sv" id="savedAt"></span></div></div>
 <main id="formView" hidden>
@@ -159,7 +159,7 @@ div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
   <button type="button" class="big" id="make">Create report</button>
   <button type="button" class="big ghost" id="later">Save and go to all pets</button>
   <button type="button" class="big ghost" id="reset">Delete this pet's report</button>
-  <p class="hint" style="text-align:center">Version 2 test · 6 Dec 2026 · 2</p>
+  <p class="hint" style="text-align:center">Version 2 test · 6 Dec 2026 · 3</p>
 </main>
 
 <div id="pv" role="dialog" aria-label="Report preview">
@@ -171,7 +171,7 @@ div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
     <p id="msg"></p>
     <img id="out" alt="Grooming report image">
     <button type="button" class="big ghost" id="newr">Done, back to all pets</button>
-    <p class="hint" style="text-align:center">If Save image doesn't work on your phone, press and hold the image and choose Save. Then send it to the owner in WhatsApp.</p>
+    <p class="hint" style="text-align:center" id="pvHint">If Save image doesn't work on your phone, press and hold the image and choose Save. Then send it to the owner in WhatsApp.</p>
   </div>
 </div>
 
@@ -341,13 +341,21 @@ async function make(){snowSeed=1+Math.floor(Math.random()*2147483000);
  const S=2,m=document.createElement('canvas');m.width=W*S;m.height=4000*S;const mc=m.getContext('2d');mc.scale(S,S);mc.textBaseline='top';
  const h=Math.ceil(render(mc));
  const cv=document.createElement('canvas');cv.width=W*S;cv.height=h*S;const c=cv.getContext('2d');c.scale(S,S);c.fillStyle='#fff';c.fillRect(0,0,W,h);c.textBaseline='top';render(c);
- cv.toBlob(b=>{outBlob=b;const u=URL.createObjectURL(b);const o=$('out');if(o.dataset.u)URL.revokeObjectURL(o.dataset.u);o.dataset.u=u;o.src=u;$('msg').textContent='';$('pv').classList.add('on');logReport();markMade();$('pv').scrollTop=0;$('make').disabled=false;$('make').textContent='Create report'},'image/jpeg',0.92);
+ cv.toBlob(b=>{outBlob=b;try{outFile=new File([b],fname(),{type:'image/jpeg'})}catch(e){outFile=null}const u=URL.createObjectURL(b);const o=$('out');if(o.dataset.u)URL.revokeObjectURL(o.dataset.u);o.dataset.u=u;o.src=u;$('msg').textContent='';$('pv').classList.add('on');logReport();markMade();$('pv').scrollTop=0;$('make').disabled=false;$('make').textContent='Create report'},'image/jpeg',0.92);
 }
 function fname(){const n=$('name').value.trim().replace(/[^\w-]+/g,'-')||'pet';return `TPW-report-${n}-${$('date').value||today()}.jpg`}
 $('make').addEventListener('click',()=>{if(!svc){const f=$('svcChips');f.classList.add('bad');f.scrollIntoView({block:'center',behavior:'smooth'});return}if(svc==='Other'&&!$('service').value.trim()){const f=$('service');f.classList.add('bad');f.scrollIntoView({block:'center',behavior:'smooth'});f.focus({preventScroll:true});return}if(spa.done&&!spa.note.trim()){const f=$('spaNote');f.classList.add('bad');f.scrollIntoView({block:'center',behavior:'smooth'});f.focus({preventScroll:true});return}const nopick=H.filter(h=>(st[h.k].level==='minor'||st[h.k].level==='concern')&&!st[h.k].words.length&&!st[h.k].other);nopick.forEach(h=>document.querySelector(`[data-c="${h.k}"]`).classList.add('bad'));const miss=H.filter(h=>st[h.k].other&&!st[h.k].note.trim());miss.forEach(h=>document.querySelector(`[data-n="${h.k}"]`).classList.add('bad'));const first=H.find(h=>nopick.includes(h)||miss.includes(h));if(first){const f=nopick.includes(first)?document.querySelector(`[data-c="${first.k}"]`):document.querySelector(`[data-n="${first.k}"]`);f.scrollIntoView({block:'center',behavior:'smooth'});if(f.focus)f.focus({preventScroll:true});return}make().catch(()=>{$('make').disabled=false;$('make').textContent='Create report'})});
 $('back').addEventListener('click',()=>$('pv').classList.remove('on'));
 let dl=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(x=>{dl=x}).catch(()=>{})}catch(e){}
-$('save').addEventListener('click',async()=>{if(!outBlob)return;markSaved();if(dl){try{await dl.save({filename:fname(),data:outBlob});$('msg').textContent='Saved.';return}catch(e){$('msg').textContent='Not saved. Press and hold the image to save it instead.';return}}const a=document.createElement('a');a.href=$('out').src;a.download=fname();document.body.appendChild(a);a.click();a.remove();$('msg').textContent='If nothing downloaded, press and hold the image to save it.'});
+/* v2 (6 Dec): on iPhone/iPad, Save image opens the iOS share menu with the image, where "Save Image" puts it straight into Photos.
+   (iOS doesn't let web pages save to Photos directly; a normal download goes to the Files app instead.) Other phones keep the normal download. */
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let outFile=null;
+const iosShare=()=>{try{return isIOS&&!dl&&outFile&&navigator.canShare&&navigator.canShare({files:[outFile]})}catch(e){return false}};
+if(isIOS)$('pvHint').textContent='Tap Save image, then tap Save Image at the top of the menu that opens. It goes straight to your Photos. Then send it to the owner in WhatsApp.';
+$('save').addEventListener('click',async()=>{if(!outBlob)return;
+ if(iosShare()){$('msg').textContent='Tap Save Image in the menu.';try{await navigator.share({files:[outFile]});markSaved();$('msg').textContent='Done. Check your Photos.'}catch(e){$('msg').textContent=e&&e.name==='AbortError'?'Not saved. Tap Save image to try again.':'Not saved. Press and hold the image and choose Save to Photos.'}return}
+ markSaved();if(dl){try{await dl.save({filename:fname(),data:outBlob});$('msg').textContent='Saved.';return}catch(e){$('msg').textContent='Not saved. Press and hold the image to save it instead.';return}}const a=document.createElement('a');a.href=$('out').src;a.download=fname();document.body.appendChild(a);a.click();a.remove();$('msg').textContent='If nothing downloaded, press and hold the image to save it.'});
 function confirmTap(btn,label,ask,fn){let armed=false,t;btn.addEventListener('click',()=>{if(armed){clearTimeout(t);armed=false;btn.textContent=label;fn();return}armed=true;btn.textContent=ask;t=setTimeout(()=>{armed=false;btn.textContent=label},3000)})}
 confirmTap($('reset'),"Delete this pet's report",'Tap again to delete this report',()=>{const id=cur;cur=null;recs.delete(id);DB.del(id);showList()});
 $('newr').addEventListener('click',()=>{persistNow();showList()});
@@ -377,7 +385,7 @@ function logReport(){try{if(!LOG_URL)return;const d=collect(),now=new Date();con
  fetch(LOG_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:LOG_KEY,fields:f})}).catch(()=>{});
 }catch(e){}}
 /* ---------- update check: tells groomers when a newer version is live ---------- */
-const APP_VERSION='6 Dec 2026 · 2';
+const APP_VERSION='6 Dec 2026 · 3';
 async function checkUpdate(){try{if(!/^https?:$/.test(location.protocol)||location.hostname.endsWith('claude.ai')||location.hostname.endsWith('claudeusercontent.com'))return;const base=location.href.split('#')[0].split('?')[0];const r=await fetch(base+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_VERSION='([^']+)'/);if(m&&m[1]!==APP_VERSION)$('upd').hidden=false}catch(e){}}
 $('updBtn').addEventListener('click',()=>{const base=location.href.split('#')[0].split('?')[0];location.replace(base+'?v='+Date.now())});
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});

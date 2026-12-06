@@ -9,3 +9,5 @@ Festive photo touches are set in `index.html` (`const festive=...`, `christmas` 
 ## Version 2 test (`v2/`)
 
 A separate test copy at https://m-mcal.github.io/tpw-report/v2/ for running several pets' reports at once. Each pet's report (photos included) is saved on the phone as you go, so you can switch between pets and nothing is lost if the page closes. The main form at the top level is unchanged.
+
+Any change to the report form goes into BOTH `index.html` and `v2/index.html` (see `CLAUDE.md`).

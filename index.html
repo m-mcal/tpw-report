@@ -37,6 +37,7 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid #111;outline-o
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.glpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1.5px solid var(--line);border-radius:12px;overflow:hidden}.glpick button{font:inherit;font-size:14px;font-weight:800;line-height:1.2;min-height:52px;padding:6px 4px;border:0;border-left:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.glpick button:first-child{border-left:0}.glpick small{display:block;font-size:12px;font-weight:600;color:var(--muted)}.glpick button[aria-pressed=true]{background:var(--ink);color:var(--card)}.glpick button[aria-pressed=true] small{color:var(--card)}
 .photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .ph{position:relative;aspect-ratio:3/4;border-radius:14px;border:2px dashed var(--line);background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;cursor:pointer;overflow:hidden;text-align:center}
 .ph small{font-weight:600;color:var(--muted);font-size:13px}
@@ -122,7 +123,7 @@ div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
   </section>
   <button type="button" class="big" id="make">Create report</button>
   <button type="button" class="big ghost" id="reset">Start a new report</button>
-  <p class="hint" style="text-align:center">Form version 7 Dec 2026 · 2</p>
+  <p class="hint" style="text-align:center">Form version 7 Dec 2026 · 3</p>
 </main>
 
 <div id="pv" role="dialog" aria-label="Report preview">
@@ -324,16 +325,16 @@ confirmReset($('reset'),'Start a new report');confirmReset($('newr'),'New report
 /* Anal glands and others (extra), added 7 Dec 2026. One row for anal glands (cats, dogs), scent glands (rabbits) and boar pouch (guinea pigs).
    Pick lists: good word, minor[], concern[]. zh = Chinese for words that mean something different here (e.g. Waxy is "earwax" elsewhere). */
 const GL=[
- {k:'anal',chip:'Anal glands',label:'Anal glands',good:'Expressed',minor:['Full','Smelly'],concern:['Very full','Impacted','Swollen']},
- {k:'scent',chip:'Scent glands (rabbit)',label:'Scent glands',good:'Cleaned',minor:['Waxy','Dirty','Smelly'],concern:['Very waxy','Very dirty','Very smelly'],zh:{'Waxy':'分泌物多','Very waxy':'分泌物很多'}},
- {k:'boar',chip:'Boar pouch (guinea pig)',label:'Boar pouch',good:'Cleaned',minor:['Dirty','Waxy'],concern:['Very dirty','Impacted'],zh:{'Waxy':'分泌物多'}}
+ {k:'anal',chip:'Anal gland',sub:'Dogs & cats',label:'Anal glands',good:'Expressed',minor:['Full','Smelly'],concern:['Very full','Impacted','Swollen']},
+ {k:'scent',chip:'Scent gland',sub:'Rabbits',label:'Scent glands',good:'Cleaned',minor:['Waxy','Dirty','Smelly'],concern:['Very waxy','Very dirty','Very smelly'],zh:{'Waxy':'分泌物多','Very waxy':'分泌物很多'}},
+ {k:'boar',chip:'Boar pouch',sub:'Guinea pigs',label:'Boar pouch',good:'Cleaned',minor:['Dirty','Waxy'],concern:['Very dirty','Impacted'],zh:{'Waxy':'分泌物多'}}
 ];
 const glNew=()=>({done:false,type:'anal',level:'good',words:[],other:false,note:''});
 let gl=glNew();
 const glWord=(g,s)=>s.words.length?s.words.join(', '):(s.level==='good'?g.good:LV[s.level].name);
 function drawGl(){const g=GL.find(x=>x.k===gl.type)||GL[0];const isG=gl.level==='good';const opts=isG?[]:g[gl.level];const req=gl.other;
  const seg=['good','minor','concern'].map(l=>`<button type="button" data-gl="${l}" data-l="${l}" aria-pressed="${gl.level===l}" aria-label="${g.label}: ${LV[l].name}"><span class="dot" style="background:${LV[l].dot}"></span>${gl.level===l?LV[l].name:''}</button>`).join('');
- $('glRow').innerHTML=`<div class="hh"><b>Anal glands and others <small>(extra)</small></b></div><div class="chips"><button type="button" class="chip" data-gd="0" aria-pressed="${!gl.done}">Not done</button><button type="button" class="chip" data-gd="1" aria-pressed="${gl.done}">Done</button></div>`+(gl.done?`<p class="pick">Which one?</p><div class="chips">${GL.map(x=>`<button type="button" class="chip" data-gt="${x.k}" aria-pressed="${gl.type===x.k}">${x.chip}</button>`).join('')}</div><div class="seg">${seg}</div>`+(opts.length?`<p class="pick">Pick at least one</p><div class="chips" data-c="gl">${opts.map(o=>`<button type="button" class="chip" data-gw="${esc(o)}" aria-pressed="${gl.words.includes(o)}">${esc(o)}</button>`).join('')}<button type="button" class="chip" data-gw="" aria-pressed="${gl.other}">Other…</button></div><p class="pickmsg">Please pick what you found, or Other… and describe it.</p>`:'')+`<textarea rows="1" id="glNote" class="one ${req?'req '+gl.level:''}" placeholder="${req?'Required: describe what you found':'Note (optional)'}" aria-label="${g.label} note${req?' (required)':''}" ${req?'aria-required="true"':''}>${esc(gl.note)}</textarea>${req?'<p class="reqmsg">Please describe what you found.</p>':''}`:'<p class="hint">Only shows on the report when done.</p>');growAll()}
+ $('glRow').innerHTML=`<div class="hh"><b>Anal glands and others <small>(extra)</small></b></div><div class="chips"><button type="button" class="chip" data-gd="0" aria-pressed="${!gl.done}">Not done</button><button type="button" class="chip" data-gd="1" aria-pressed="${gl.done}">Done</button></div>`+(gl.done?`<p class="pick">Which one?</p><div class="glpick">${GL.map(x=>`<button type="button" data-gt="${x.k}" aria-pressed="${gl.type===x.k}">${esc(x.chip)}<small>${esc(x.sub)}</small></button>`).join('')}</div><div class="seg">${seg}</div>`+(opts.length?`<p class="pick">Pick at least one</p><div class="chips" data-c="gl">${opts.map(o=>`<button type="button" class="chip" data-gw="${esc(o)}" aria-pressed="${gl.words.includes(o)}">${esc(o)}</button>`).join('')}<button type="button" class="chip" data-gw="" aria-pressed="${gl.other}">Other…</button></div><p class="pickmsg">Please pick what you found, or Other… and describe it.</p>`:'')+`<textarea rows="1" id="glNote" class="one ${req?'req '+gl.level:''}" placeholder="${req?'Required: describe what you found':'Note (optional)'}" aria-label="${g.label} note${req?' (required)':''}" ${req?'aria-required="true"':''}>${esc(gl.note)}</textarea>${req?'<p class="reqmsg">Please describe what you found.</p>':''}`:'<p class="hint">Only shows on the report when done.</p>');growAll()}
 $('glRow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.gd!==undefined){gl.done=d.gd==='1'}
  else if(d.gt){if(gl.type!==d.gt){gl.type=d.gt;gl.words=[];gl.other=false}}
@@ -369,7 +370,7 @@ function logReport(){try{if(!LOG_URL)return;const d=collect(),now=new Date();con
  fetch(LOG_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:LOG_KEY,fields:f})}).catch(()=>{});
 }catch(e){}}
 /* ---------- update check: tells groomers when a newer version is live ---------- */
-const APP_VERSION='7 Dec 2026 · 2';
+const APP_VERSION='7 Dec 2026 · 3';
 async function checkUpdate(){try{if(!/^https?:$/.test(location.protocol)||location.hostname.endsWith('claude.ai')||location.hostname.endsWith('claudeusercontent.com'))return;const base=location.href.split('#')[0].split('?')[0];const r=await fetch(base+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_VERSION='([^']+)'/);if(m&&m[1]!==APP_VERSION)$('upd').hidden=false}catch(e){}}
 $('updBtn').addEventListener('click',()=>{const base=location.href.split('#')[0].split('?')[0];location.replace(base+'?v='+Date.now())});
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});

@@ -108,6 +108,7 @@ div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
     <h2 id="s4">Groomer&#8217;s check</h2>
     <p class="hint">Everything starts on green. Tap amber or red only if there's something to tell the owner. Tap Skip for anything not done, and it's left off the report.</p>
     <div id="health"></div>
+    <div class="h tbrow" id="glRow"></div>
     <div class="h tbrow" id="tbRow"></div>
     <div class="h tbrow" id="spaRow"></div>
     <div id="health2"></div>
@@ -121,7 +122,7 @@ div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
   </section>
   <button type="button" class="big" id="make">Create report</button>
   <button type="button" class="big ghost" id="reset">Start a new report</button>
-  <p class="hint" style="text-align:center">Form version 7 Dec 2026 · 1</p>
+  <p class="hint" style="text-align:center">Form version 7 Dec 2026 · 2</p>
 </main>
 
 <div id="pv" role="dialog" aria-label="Report preview">
@@ -236,7 +237,7 @@ const W=600,P=32,F="'Nunito','PingFang SC','Noto Sans CJK SC','Noto Sans SC','Mi
 /* ADMIN SETTING: report language each new report starts on. 'en' or 'en+zh'. Groomers can still switch per report. */
 const DEFAULT_LANG='en+zh';
 let lang=DEFAULT_LANG;const zhOn=()=>lang==='en+zh';
-const ZH={"Ears": "耳朵", "Nails": "指甲", "Paw pads": "肉垫", "Fur": "毛发", "Skin": "皮肤", "Behaviour": "表现", "Teeth": "牙齿", "Clean": "干净", "Trimmed": "已修剪", "Good": "良好", "Healthy": "健康", "Brushed": "已刷牙", "Slightly waxy": "轻微耳垢", "A little dirty": "有点脏", "Very dirty": "非常脏", "Red or itchy": "发红或发痒", "Smelly": "有异味", "A bit long": "稍长", "Overgrown": "过长", "Split or broken": "裂开或断裂", "Dry": "干燥", "Fur overgrown": "毛发过长", "Cracked": "干裂", "Sore": "疼痛", "Some tangles": "轻微打结", "Greasy": "油腻", "Heavy shedding": "掉毛严重", "Matted": "打结", "Heavily matted": "严重打结", "Dry or flaky": "干燥或脱皮", "Dandruff": "皮屑", "Redness": "发红", "Scabs": "结痂", "Fleas": "跳蚤", "Relaxed": "放松", "Calm": "平静", "Friendly": "友好", "Playful": "爱玩", "Energetic": "活泼", "Vocal": "叫声大", "Curious": "好奇", "A bit nervous": "有点紧张", "Wriggly": "好动", "Impatient": "不耐烦", "Hissy": "会哈气", "Stressed": "紧张不安", "Spicy": "有攻击性", "Needed breaks": "需要休息", "Cleaned": "已清洁", "Tidied": "已修整", "Eyes": "眼睛", "Dirty": "脏", "Spa": "水疗", "Done": "已完成", "Minor": "轻微", "Concern": "需注意", "Waxy": "耳垢多", "Very waxy": "耳垢很多", "Very smelly": "异味很重", "Red": "发红", "Very red": "非常红", "Long": "偏长", "Very long": "过长", "Split": "开裂", "Badly split": "严重开裂", "Broken": "断裂", "Very dry": "非常干燥", "Fur very overgrown": "毛发严重过长", "Very sore": "非常疼痛", "Tangled": "缠结", "Very tangled": "严重缠结", "Very greasy": "非常油腻", "Shedding": "掉毛", "Flaky": "脱皮", "Very flaky": "严重脱皮", "Nervous": "紧张", "Very nervous": "非常紧张", "Very wriggly": "非常好动"};const zw=w=>w.split(', ').map(x=>ZH[x]||x).join('、');
+const ZH={"Ears": "耳朵", "Nails": "指甲", "Paw pads": "肉垫", "Fur": "毛发", "Skin": "皮肤", "Behaviour": "表现", "Teeth": "牙齿", "Clean": "干净", "Trimmed": "已修剪", "Good": "良好", "Healthy": "健康", "Brushed": "已刷牙", "Slightly waxy": "轻微耳垢", "A little dirty": "有点脏", "Very dirty": "非常脏", "Red or itchy": "发红或发痒", "Smelly": "有异味", "A bit long": "稍长", "Overgrown": "过长", "Split or broken": "裂开或断裂", "Dry": "干燥", "Fur overgrown": "毛发过长", "Cracked": "干裂", "Sore": "疼痛", "Some tangles": "轻微打结", "Greasy": "油腻", "Heavy shedding": "掉毛严重", "Matted": "打结", "Heavily matted": "严重打结", "Dry or flaky": "干燥或脱皮", "Dandruff": "皮屑", "Redness": "发红", "Scabs": "结痂", "Fleas": "跳蚤", "Relaxed": "放松", "Calm": "平静", "Friendly": "友好", "Playful": "爱玩", "Energetic": "活泼", "Vocal": "叫声大", "Curious": "好奇", "A bit nervous": "有点紧张", "Wriggly": "好动", "Impatient": "不耐烦", "Hissy": "会哈气", "Stressed": "紧张不安", "Spicy": "有攻击性", "Needed breaks": "需要休息", "Cleaned": "已清洁", "Tidied": "已修整", "Eyes": "眼睛", "Dirty": "脏", "Spa": "水疗", "Done": "已完成", "Minor": "轻微", "Concern": "需注意", "Waxy": "耳垢多", "Very waxy": "耳垢很多", "Very smelly": "异味很重", "Red": "发红", "Very red": "非常红", "Long": "偏长", "Very long": "过长", "Split": "开裂", "Badly split": "严重开裂", "Broken": "断裂", "Very dry": "非常干燥", "Fur very overgrown": "毛发严重过长", "Very sore": "非常疼痛", "Tangled": "缠结", "Very tangled": "严重缠结", "Very greasy": "非常油腻", "Shedding": "掉毛", "Flaky": "脱皮", "Very flaky": "严重脱皮", "Nervous": "紧张", "Very nervous": "非常紧张", "Very wriggly": "非常好动", "Anal glands": "肛门腺", "Scent glands": "臭腺", "Boar pouch": "会阴囊", "Expressed": "已挤出", "Full": "积满", "Very full": "严重积满", "Impacted": "堵塞", "Swollen": "肿胀"};const zw=(w,o)=>w.split(', ').map(x=>(o&&o[x])||ZH[x]||x).join('、');
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function wrap(c,text,max){const out=[];String(text).split('\n').forEach(par=>{const ws=par.split(/\s+/).filter(Boolean);if(!ws.length){out.push('');return}let line='';ws.forEach(w=>{const t=line?line+' '+w:w;if(c.measureText(t).width<=max||!line)line=t;else{out.push(line);line=w}});out.push(line)});return out}
 function fit(c,img,x,y,w,h,r){const iw=img.naturalWidth,ih=img.naturalHeight;if(!iw)return;c.save();rr(c,x,y,w,h,r);c.clip();c.fillStyle='#f3f5f6';c.fillRect(x,y,w,h);const s=Math.min(w/iw,h/ih),dw=iw*s,dh=ih*s;c.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);c.restore();return [x+(w-dw)/2,y+(h-dh)/2,dw,dh]}
@@ -264,14 +265,15 @@ function render(c){
  if(d.done){head('What was done','本次服务内容');para(d.done,16,'#1e2a32',700)}
  head('Groomer\u2019s check','美容师检查');y+=4;
  const rows=H.filter(h=>d.health[h.k].level!=='skip').map(h=>{const s=d.health[h.k];return {label:h.label,word:tagWord(h,s),L:LV[s.level],note:s.note}});
+ if(d.gl.done){const g=GL.find(x=>x.k===d.gl.type);rows.splice(rows.length-1,0,{label:g.label,word:glWord(g,d.gl),L:LV[d.gl.level],note:d.gl.note,zh:g.zh})}
  if(d.tb.done)rows.splice(rows.length-1,0,{label:'Teeth',word:'Brushed',L:LV.good,note:d.tb.note});
  if(d.spa.done)rows.splice(rows.length-1,0,{label:'Spa',word:'Done',L:LV.good,note:d.spa.note});
- const Z=zhOn(),RH=Z?54:44;rows.forEach(r=>{const L=r.L,s=r,word=Z?r.word+' · '+zw(r.word):r.word;
+ const Z=zhOn(),RH=Z?54:44;c.font=`800 16px ${F}`;const LB=Math.max(96,...rows.map(r=>Math.ceil(c.measureText(r.label).width)+14));rows.forEach(r=>{const L=r.L,s=r,word=Z?r.word+' · '+zw(r.word,r.zh):r.word;
   c.font=`800 13px ${F}`;const chipW=c.measureText(word).width+35;
-  let nx=P+14+96+chipW+12,nw=W-P-14-nx;const below=nw<170;if(below){nx=P+14+96;nw=W-P-14-nx}c.font=`400 14px ${F}`;const nl=s.note?wrap(c,s.note,nw):[];
+  let nx=P+14+LB+chipW+12,nw=W-P-14-nx;const below=nw<170;if(below){nx=P+14+LB;nw=W-P-14-nx}c.font=`400 14px ${F}`;const nl=s.note?wrap(c,s.note,nw):[];
   const rh=below&&nl.length?RH+nl.length*19+6:Math.max(RH,nl.length*19+20);c.fillStyle='#f6f8f9';rr(c,P,y,cw,rh,12);c.fill();
   const my=below&&nl.length?y+RH/2:y+rh/2;c.textBaseline='middle';c.fillStyle='#111';c.font=`800 16px ${F}`;if(Z){c.fillText(r.label,P+14,my-9);c.fillStyle='#5b6770';c.font=`700 13px ${F}`;c.fillText(ZH[r.label]||'',P+14,my+11)}else c.fillText(r.label,P+14,my);
-  const cx=P+14+96;c.fillStyle=L.bg;rr(c,cx,my-12,chipW,24,12);c.fill();c.fillStyle=L.dot;c.beginPath();c.arc(cx+12.5,my,4.5,0,7);c.fill();
+  const cx=P+14+LB;c.fillStyle=L.bg;rr(c,cx,my-12,chipW,24,12);c.fill();c.fillStyle=L.dot;c.beginPath();c.arc(cx+12.5,my,4.5,0,7);c.fill();
   c.fillStyle=L.fg;c.font=`800 13px ${F}`;c.fillText(word,cx+23,my+0.5);
   c.fillStyle='#47535c';c.font=`400 14px ${F}`;let ly=below?y+RH+9:my-(nl.length-1)*19/2;nl.forEach(l=>{c.fillText(l,nx,ly);ly+=19});
   c.textBaseline='top';y+=rh+10});
@@ -292,7 +294,7 @@ function collect(){
  const g=$('groomer').value.trim();
  const sub=[$('name').value.trim(),$('service').value.trim(),dt,g?'Groomer: '+g:''].filter(Boolean).join(' · ');
  const ok=i=>i&&i.complete&&i.naturalWidth?i:null;
- return {sub,before:ok(photos.before),after:ok(photos.after),done:isFull()?$('done').value.trim():'',notes:$('notes').value.trim(),tips:$('tips').value.trim(),next:$('next').value.trim(),health:st,tb:{done:tb.done,note:tb.done?tb.note.trim():''},spa:{done:spa.done,note:spa.done?spa.note.trim():''}};
+ return {sub,before:ok(photos.before),after:ok(photos.after),done:isFull()?$('done').value.trim():'',notes:$('notes').value.trim(),tips:$('tips').value.trim(),next:$('next').value.trim(),health:st,tb:{done:tb.done,note:tb.done?tb.note.trim():''},spa:{done:spa.done,note:spa.done?spa.note.trim():''},gl:{...gl,words:[...gl.words],note:gl.done?gl.note.trim():''}};
 }
 async function make(){snowSeed=1+Math.floor(Math.random()*2147483000);
  $('make').disabled=true;$('make').textContent='Creating…';
@@ -304,7 +306,7 @@ async function make(){snowSeed=1+Math.floor(Math.random()*2147483000);
  cv.toBlob(b=>{cv.width=cv.height=0;m.width=m.height=0;outBlob=b;try{outFile=new File([b],fname(),{type:'image/jpeg'})}catch(e){outFile=null}const u=URL.createObjectURL(b);const o=$('out');if(o.dataset.u)URL.revokeObjectURL(o.dataset.u);o.dataset.u=u;o.src=u;$('msg').textContent='';$('pv').classList.add('on');logReport();$('pv').scrollTop=0;$('make').disabled=false;$('make').textContent='Create report'},'image/jpeg',0.92);
 }
 function fname(){const n=$('name').value.trim().replace(/[^\w-]+/g,'-')||'pet';return `TPW-report-${n}-${$('date').value||today()}.jpg`}
-$('make').addEventListener('click',()=>{if(!svc){const f=$('svcChips');f.classList.add('bad');f.scrollIntoView({block:'center',behavior:'smooth'});return}if(svc==='Other'&&!$('service').value.trim()){const f=$('service');f.classList.add('bad');f.scrollIntoView({block:'center',behavior:'smooth'});f.focus({preventScroll:true});return}if(spa.done&&!spa.note.trim()){const f=$('spaNote');f.classList.add('bad');f.scrollIntoView({block:'center',behavior:'smooth'});f.focus({preventScroll:true});return}const nopick=H.filter(h=>(st[h.k].level==='minor'||st[h.k].level==='concern')&&!st[h.k].words.length&&!st[h.k].other);nopick.forEach(h=>document.querySelector(`[data-c="${h.k}"]`).classList.add('bad'));const miss=H.filter(h=>st[h.k].other&&!st[h.k].note.trim());miss.forEach(h=>document.querySelector(`[data-n="${h.k}"]`).classList.add('bad'));const first=H.find(h=>nopick.includes(h)||miss.includes(h));if(first){const f=nopick.includes(first)?document.querySelector(`[data-c="${first.k}"]`):document.querySelector(`[data-n="${first.k}"]`);f.scrollIntoView({block:'center',behavior:'smooth'});if(f.focus)f.focus({preventScroll:true});return}make().catch(()=>{$('make').disabled=false;$('make').textContent='Create report'})});
+$('make').addEventListener('click',()=>{if(!svc){const f=$('svcChips');f.classList.add('bad');f.scrollIntoView({block:'center',behavior:'smooth'});return}if(svc==='Other'&&!$('service').value.trim()){const f=$('service');f.classList.add('bad');f.scrollIntoView({block:'center',behavior:'smooth'});f.focus({preventScroll:true});return}if(gl.done&&(gl.level==='minor'||gl.level==='concern')&&!gl.words.length&&!gl.other){const f=document.querySelector('[data-c="gl"]');f.classList.add('bad');f.scrollIntoView({block:'center',behavior:'smooth'});return}if(gl.done&&gl.other&&!gl.note.trim()){const f=$('glNote');f.classList.add('bad');f.scrollIntoView({block:'center',behavior:'smooth'});f.focus({preventScroll:true});return}if(spa.done&&!spa.note.trim()){const f=$('spaNote');f.classList.add('bad');f.scrollIntoView({block:'center',behavior:'smooth'});f.focus({preventScroll:true});return}const nopick=H.filter(h=>(st[h.k].level==='minor'||st[h.k].level==='concern')&&!st[h.k].words.length&&!st[h.k].other);nopick.forEach(h=>document.querySelector(`[data-c="${h.k}"]`).classList.add('bad'));const miss=H.filter(h=>st[h.k].other&&!st[h.k].note.trim());miss.forEach(h=>document.querySelector(`[data-n="${h.k}"]`).classList.add('bad'));const first=H.find(h=>nopick.includes(h)||miss.includes(h));if(first){const f=nopick.includes(first)?document.querySelector(`[data-c="${first.k}"]`):document.querySelector(`[data-n="${first.k}"]`);f.scrollIntoView({block:'center',behavior:'smooth'});if(f.focus)f.focus({preventScroll:true});return}make().catch(()=>{$('make').disabled=false;$('make').textContent='Create report'})});
 $('back').addEventListener('click',()=>$('pv').classList.remove('on'));
 let dl=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(x=>{dl=x}).catch(()=>{})}catch(e){}
 /* 6 Dec 2026: on iPhone/iPad, Save image opens the iOS share menu with the image, where "Save Image" puts it straight into Photos.
@@ -316,9 +318,30 @@ if(isIOS)$('pvHint').textContent='Tap Save image, then tap Save Image at the top
 $('save').addEventListener('click',async()=>{if(!outBlob)return;
  if(iosShare()){$('msg').textContent='Tap Save Image in the menu.';try{await navigator.share({files:[outFile]});$('msg').textContent='Done. Check your Photos.'}catch(e){$('msg').textContent=e&&e.name==='AbortError'?'Not saved. Tap Save image to try again.':'Not saved. Press and hold the image and choose Save to Photos.'}return}
  if(dl){try{await dl.save({filename:fname(),data:outBlob});$('msg').textContent='Saved.';return}catch(e){$('msg').textContent='Not saved. Press and hold the image to save it instead.';return}}const a=document.createElement('a');a.href=$('out').src;a.download=fname();document.body.appendChild(a);a.click();a.remove();$('msg').textContent='If nothing downloaded, press and hold the image to save it.'});
-function resetAll(){reportId=newId();reportCreated='';svc='';spa={done:false,note:''};drawSpa();lang=DEFAULT_LANG;drawLang();tb={done:false,note:''};drawTb();['name','service','done','notes','tips','next'].forEach(i=>$(i).value='');$('date').value=today();setPhoto('before',null);setPhoto('after',null);document.querySelectorAll('.ph input').forEach(i=>i.value='');resetHealth();drawSvc();$('pv').classList.remove('on');window.scrollTo(0,0)}
+function resetAll(){reportId=newId();reportCreated='';svc='';gl=glNew();drawGl();spa={done:false,note:''};drawSpa();lang=DEFAULT_LANG;drawLang();tb={done:false,note:''};drawTb();['name','service','done','notes','tips','next'].forEach(i=>$(i).value='');$('date').value=today();setPhoto('before',null);setPhoto('after',null);document.querySelectorAll('.ph input').forEach(i=>i.value='');resetHealth();drawSvc();$('pv').classList.remove('on');window.scrollTo(0,0)}
 function confirmReset(btn,label){let armed=false,t;btn.addEventListener('click',()=>{if(armed){clearTimeout(t);armed=false;btn.textContent=label;resetAll();return}armed=true;btn.textContent='Tap again to clear everything';t=setTimeout(()=>{armed=false;btn.textContent=label},3000)})}
 confirmReset($('reset'),'Start a new report');confirmReset($('newr'),'New report');
+/* Anal glands and others (extra), added 7 Dec 2026. One row for anal glands (cats, dogs), scent glands (rabbits) and boar pouch (guinea pigs).
+   Pick lists: good word, minor[], concern[]. zh = Chinese for words that mean something different here (e.g. Waxy is "earwax" elsewhere). */
+const GL=[
+ {k:'anal',chip:'Anal glands',label:'Anal glands',good:'Expressed',minor:['Full','Smelly'],concern:['Very full','Impacted','Swollen']},
+ {k:'scent',chip:'Scent glands (rabbit)',label:'Scent glands',good:'Cleaned',minor:['Waxy','Dirty','Smelly'],concern:['Very waxy','Very dirty','Very smelly'],zh:{'Waxy':'分泌物多','Very waxy':'分泌物很多'}},
+ {k:'boar',chip:'Boar pouch (guinea pig)',label:'Boar pouch',good:'Cleaned',minor:['Dirty','Waxy'],concern:['Very dirty','Impacted'],zh:{'Waxy':'分泌物多'}}
+];
+const glNew=()=>({done:false,type:'anal',level:'good',words:[],other:false,note:''});
+let gl=glNew();
+const glWord=(g,s)=>s.words.length?s.words.join(', '):(s.level==='good'?g.good:LV[s.level].name);
+function drawGl(){const g=GL.find(x=>x.k===gl.type)||GL[0];const isG=gl.level==='good';const opts=isG?[]:g[gl.level];const req=gl.other;
+ const seg=['good','minor','concern'].map(l=>`<button type="button" data-gl="${l}" data-l="${l}" aria-pressed="${gl.level===l}" aria-label="${g.label}: ${LV[l].name}"><span class="dot" style="background:${LV[l].dot}"></span>${gl.level===l?LV[l].name:''}</button>`).join('');
+ $('glRow').innerHTML=`<div class="hh"><b>Anal glands and others <small>(extra)</small></b></div><div class="chips"><button type="button" class="chip" data-gd="0" aria-pressed="${!gl.done}">Not done</button><button type="button" class="chip" data-gd="1" aria-pressed="${gl.done}">Done</button></div>`+(gl.done?`<p class="pick">Which one?</p><div class="chips">${GL.map(x=>`<button type="button" class="chip" data-gt="${x.k}" aria-pressed="${gl.type===x.k}">${x.chip}</button>`).join('')}</div><div class="seg">${seg}</div>`+(opts.length?`<p class="pick">Pick at least one</p><div class="chips" data-c="gl">${opts.map(o=>`<button type="button" class="chip" data-gw="${esc(o)}" aria-pressed="${gl.words.includes(o)}">${esc(o)}</button>`).join('')}<button type="button" class="chip" data-gw="" aria-pressed="${gl.other}">Other…</button></div><p class="pickmsg">Please pick what you found, or Other… and describe it.</p>`:'')+`<textarea rows="1" id="glNote" class="one ${req?'req '+gl.level:''}" placeholder="${req?'Required: describe what you found':'Note (optional)'}" aria-label="${g.label} note${req?' (required)':''}" ${req?'aria-required="true"':''}>${esc(gl.note)}</textarea>${req?'<p class="reqmsg">Please describe what you found.</p>':''}`:'<p class="hint">Only shows on the report when done.</p>');growAll()}
+$('glRow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.gd!==undefined){gl.done=d.gd==='1'}
+ else if(d.gt){if(gl.type!==d.gt){gl.type=d.gt;gl.words=[];gl.other=false}}
+ else if(d.gl){if(gl.level!==d.gl){gl.level=d.gl;gl.words=[];gl.other=false}}
+ else if(d.gw!==undefined){if(d.gw===''){gl.other=!gl.other}else{gl.words=gl.words.includes(d.gw)?gl.words.filter(x=>x!==d.gw):[...gl.words,d.gw]}}
+ drawGl();if(d.gw===''&&gl.other){const i=$('glNote');i&&i.focus()}});
+$('glRow').addEventListener('input',e=>{if(e.target.id==='glNote'){gl.note=e.target.value;e.target.classList.remove('bad')}});
+drawGl();
 let tb={done:false,note:''};
 function drawTb(){$('tbRow').innerHTML=`<div class="hh"><b>Toothbrushing <small>(extra)</small></b></div><div class="chips"><button type="button" class="chip" data-tb="0" aria-pressed="${!tb.done}">Not brushed</button><button type="button" class="chip" data-tb="1" aria-pressed="${tb.done}">Brushed</button></div>${tb.done?`<textarea rows="1" id="tbNote" class="one" placeholder="Note (optional)" aria-label="Toothbrushing note">${esc(tb.note)}</textarea>`:'<p class="hint">Only shows on the report when brushed.</p>'}`}
 $('tbRow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tb.done=b.dataset.tb==='1';drawTb()});
@@ -341,11 +364,12 @@ function logReport(){try{if(!LOG_URL)return;const d=collect(),now=new Date();con
  const lvl={good:'Green',minor:'Amber',concern:'Red',skip:'Skipped'};
  const f=[['Report ID',reportId],['Created',reportCreated],['Last updated',ts(now)],['Form version',APP_VERSION],['Groomer',$('groomer').value.trim()],['Groom date',$('date').value],['Pet',$('name').value.trim()],['Service',$('service').value.trim()],['Language',lang==='en+zh'?'English + Chinese':'English'],['What was done',d.done]];
  H.forEach(h=>{const s=d.health[h.k];let v=lvl[s.level];if(s.level!=='skip'){const w=tagWord(h,s);if(w)v+=' - '+w}f.push([h.label,v],[h.label+' note',s.level==='skip'?'':s.note.trim()])});
+ {const g=GL.find(x=>x.k===d.gl.type);let v='Not done';if(d.gl.done){v=g.label+': '+lvl[d.gl.level];const w=glWord(g,d.gl);if(w)v+=' - '+w}f.push(['Anal glands and others',v],['Anal glands and others note',d.gl.done?d.gl.note:''])}
  f.push(['Toothbrushing',d.tb.done?'Brushed':'Not brushed'],['Toothbrushing note',d.tb.note],['Spa',d.spa.done?'Done':'No spa'],['Spa details',d.spa.note],['Extra notes',d.notes],['Home care tips',d.tips],['Next recommended groom',d.next],['Before photo',d.before?'Yes':'No'],['After photo',d.after?'Yes':'No']);
  fetch(LOG_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:LOG_KEY,fields:f})}).catch(()=>{});
 }catch(e){}}
 /* ---------- update check: tells groomers when a newer version is live ---------- */
-const APP_VERSION='7 Dec 2026 · 1';
+const APP_VERSION='7 Dec 2026 · 2';
 async function checkUpdate(){try{if(!/^https?:$/.test(location.protocol)||location.hostname.endsWith('claude.ai')||location.hostname.endsWith('claudeusercontent.com'))return;const base=location.href.split('#')[0].split('?')[0];const r=await fetch(base+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_VERSION='([^']+)'/);if(m&&m[1]!==APP_VERSION)$('upd').hidden=false}catch(e){}}
 $('updBtn').addEventListener('click',()=>{const base=location.href.split('#')[0].split('?')[0];location.replace(base+'?v='+Date.now())});
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});

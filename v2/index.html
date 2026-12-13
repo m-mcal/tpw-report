@@ -77,8 +77,15 @@ div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
 .sub{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:8px 14px}
 .sub .in{max-width:560px;margin:0 auto;width:100%;display:flex;align-items:center;gap:10px}
 .sub button{font:inherit;font-weight:800;font-size:15px;min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;flex:none}
-.sub .who{flex:1;font-weight:800;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sub .sv{font-size:12px;font-weight:700;color:var(--muted);flex:none}
+.sub .wh{flex:1;display:flex;flex-direction:column;line-height:1.2;overflow:hidden}
+.sub .who{font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub .sv{font-size:12px;font-weight:700;color:var(--muted)}
+.sub button.go{background:#000;color:#fff;border-color:#000}:root[data-theme=dark] .sub button.go{outline:1px solid #555}.sub button:disabled{opacity:.7}
+/* v2 (13 Dec): report preview buttons stay on screen while scrolling a long report */
+#pv .pvbar{position:sticky;top:0;z-index:2;background:var(--bg);margin:-14px -14px 0;padding:10px 14px 6px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+#pv .pvbar .btns{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#pv .pvbar .big{font-size:15px;min-height:48px;padding:0 4px}
+#pv .pvbar #msg{min-height:0}
 .list{display:flex;flex-direction:column;gap:10px}
 .cat{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:10px;border:1.5px solid var(--line);cursor:pointer;text-align:left;font:inherit;color:var(--ink);width:100%}
 .cat .th{width:64px;height:64px;border-radius:12px;background:var(--soft);flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--muted)}
@@ -110,9 +117,9 @@ div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
     <p class="hint">Tap to see the report again, save it or make changes. These clear themselves after 2 days.</p>
     <div class="list" id="doneList"></div>
   </section>
-  <p class="hint" style="text-align:center">Version 2 test · 7 Dec 2026 · 3</p>
+  <p class="hint" style="text-align:center">Version 2 test · 13 Dec 2026 · 1</p>
 </main>
-<div class="sub" id="formBar" hidden><div class="in"><button type="button" id="toList">‹ All pets</button><span class="who" id="who"></span><span class="sv" id="savedAt"></span></div></div>
+<div class="sub" id="formBar" hidden><div class="in"><button type="button" id="toList">‹ All pets</button><span class="wh"><span class="who" id="who"></span><span class="sv" id="savedAt"></span></span><button type="button" class="go" id="make">Create report</button></div></div>
 <main id="formView" hidden>
   <section class="card" aria-labelledby="s1">
     <h2 id="s1">Details</h2>
@@ -158,21 +165,21 @@ div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
     <label class="f">Home care tips <textarea id="tips" placeholder="Optional"></textarea></label>
     <label class="f">Next recommended groom <textarea id="next" rows="1" class="one" placeholder="e.g. In 6 weeks · around 8 Jan"></textarea></label>
   </section>
-  <button type="button" class="big" id="make">Create report</button>
-  <button type="button" class="big ghost" id="later">Save and go to all pets</button>
   <button type="button" class="big ghost" id="reset">Delete this pet's report</button>
-  <p class="hint" style="text-align:center">Version 2 test · 7 Dec 2026 · 3</p>
+  <p class="hint" style="text-align:center">Version 2 test · 13 Dec 2026 · 1</p>
 </main>
 
 <div id="pv" role="dialog" aria-label="Report preview">
   <div class="wrap">
-    <div class="btns">
-      <button type="button" class="big ghost" id="back">Back to edit</button>
-      <button type="button" class="big" id="save">Save image</button>
+    <div class="pvbar">
+      <div class="btns">
+        <button type="button" class="big ghost" id="back">Back to edit</button>
+        <button type="button" class="big" id="save">Save image</button>
+        <button type="button" class="big ghost" id="newr" aria-label="Done, back to all pets">Done</button>
+      </div>
+      <p id="msg"></p>
     </div>
-    <p id="msg"></p>
     <img id="out" alt="Grooming report image">
-    <button type="button" class="big ghost" id="newr">Done, back to all pets</button>
     <p class="hint" style="text-align:center" id="pvHint">If Save image doesn't work on your phone, press and hold the image and choose Save. Then send it to the owner in WhatsApp.</p>
   </div>
 </div>
@@ -403,14 +410,14 @@ const newId=()=>{try{return crypto.randomUUID()}catch(e){return Date.now().toStr
 let reportId=newId(),reportCreated='';
 function logReport(){try{if(!LOG_URL)return;const d=collect(),now=new Date();const ts=x=>x.toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});if(!reportCreated)reportCreated=ts(now);
  const lvl={good:'Green',minor:'Amber',concern:'Red',skip:'Skipped'};
- const f=[['Report ID',reportId],['Created',reportCreated],['Last updated',ts(now)],['Form version',APP_VERSION],['Groomer',$('groomer').value.trim()],['Groom date',$('date').value],['Pet',$('name').value.trim()],['Service',$('service').value.trim()],['Language',lang==='en+zh'?'English + Chinese':'English'],['What was done',d.done]];
+ const f=[['Report ID',reportId],['Created',reportCreated],['Last updated',ts(now)],['Form version','v2 · '+APP_VERSION],['Groomer',$('groomer').value.trim()],['Groom date',$('date').value],['Pet',$('name').value.trim()],['Service',$('service').value.trim()],['Language',lang==='en+zh'?'English + Chinese':'English'],['What was done',d.done]];
  H.forEach(h=>{const s=d.health[h.k];let v=lvl[s.level];if(s.level!=='skip'){const w=tagWord(h,s);if(w)v+=' - '+w}f.push([h.label,v],[h.label+' note',s.level==='skip'?'':s.note.trim()])});
  {const g=GL.find(x=>x.k===d.gl.type);let v='Not done';if(d.gl.done){v=g.label+': '+lvl[d.gl.level];const w=glWord(g,d.gl);if(w)v+=' - '+w}f.push(['Anal glands and others',v],['Anal glands and others note',d.gl.done?d.gl.note:''])}
  f.push(['Toothbrushing',d.tb.done?'Brushed':'Not brushed'],['Toothbrushing note',d.tb.note],['Spa',d.spa.done?'Done':'No spa'],['Spa details',d.spa.note],['Extra notes',d.notes],['Home care tips',d.tips],['Next recommended groom',d.next],['Before photo',d.before?'Yes':'No'],['After photo',d.after?'Yes':'No']);
  fetch(LOG_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:LOG_KEY,fields:f})}).catch(()=>{});
 }catch(e){}}
 /* ---------- update check: tells groomers when a newer version is live ---------- */
-const APP_VERSION='7 Dec 2026 · 3';
+const APP_VERSION='13 Dec 2026 · 1';
 async function checkUpdate(){try{if(!/^https?:$/.test(location.protocol)||location.hostname.endsWith('claude.ai')||location.hostname.endsWith('claudeusercontent.com'))return;const base=location.href.split('#')[0].split('?')[0];const r=await fetch(base+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_VERSION='([^']+)'/);if(m&&m[1]!==APP_VERSION)$('upd').hidden=false}catch(e){}}
 $('updBtn').addEventListener('click',()=>{const base=location.href.split('#')[0].split('?')[0];location.replace(base+'?v='+Date.now())});
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
@@ -465,7 +472,6 @@ function showForm(r){loadRec(r);$('listView').hidden=true;$('formView').hidden=f
 function newCat(){const id=newId(),now=Date.now();const r={id,started:now,edited:now,v:{date:today()}};recs.set(id,r);showForm(r);const s=snapshot();recs.set(id,s);DB.put(s);$('name').focus()}
 $('addCat').addEventListener('click',newCat);
 $('toList').addEventListener('click',()=>{persistNow();showList()});
-$('later').addEventListener('click',()=>{persistNow();showList()});
 
 let thumbs=[];
 function card(r){

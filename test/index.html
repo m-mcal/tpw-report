@@ -62,7 +62,7 @@ div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
 .seg button[aria-pressed=true][data-l=skip]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .hint{margin:0;font-size:13px;color:var(--muted)}
 .bar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);display:flex;justify-content:center}
-.big{font:inherit;font-size:17px;font-weight:800;min-height:54px;width:100%;max-width:532px;border-radius:14px;border:0;background:#000;color:#fff;cursor:pointer}
+.big{font:inherit;font-size:17px;font-weight:800;min-height:54px;width:100%;max-width:532px;border-radius:14px;border:0;background:light-dark(#000,#fff);color:light-dark(#fff,#000);cursor:pointer}
 :root[data-theme=dark] .big{outline:1px solid #555}
 .ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
 #pv{position:fixed;inset:0;background:var(--bg);overflow:auto;display:none;z-index:10}
@@ -73,14 +73,14 @@ div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
 .btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(prefers-reduced-motion:no-preference){#pv.on{animation:up .2s ease-out}@keyframes up{from{transform:translateY(16px);opacity:0}}}
 /* ---- v2: today's pets list + switching ---- */
-.v2{font-size:11px;font-weight:800;letter-spacing:.5px;background:#c62828;color:#fff;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.v2{white-space:nowrap;font-size:11px;font-weight:800;letter-spacing:.5px;background:#c62828;color:#fff;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
 .sub{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:8px 14px}
 .sub .in{max-width:560px;margin:0 auto;width:100%;display:flex;align-items:center;gap:10px}
 .sub button{font:inherit;font-weight:800;font-size:15px;min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;flex:none}
 .sub .wh{flex:1;display:flex;flex-direction:column;line-height:1.2;overflow:hidden}
 .sub .who{font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sub .sv{font-size:12px;font-weight:700;color:var(--muted)}
-.sub button.go{background:#000;color:#fff;border-color:#000}:root[data-theme=dark] .sub button.go{outline:1px solid #555}.sub button:disabled{opacity:.7}
+.sub button.go{background:light-dark(#000,#fff);color:light-dark(#fff,#000);border-color:light-dark(#000,#fff)}:root[data-theme=dark] .sub button.go{outline:1px solid #555}.sub button:disabled{opacity:.7}
 /* v2 (13 Dec): report preview buttons stay on screen while scrolling a long report */
 #pv .pvbar{position:sticky;top:0;z-index:2;background:var(--bg);margin:-14px -14px 0;padding:10px 14px 6px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
 #pv .pvbar .btns{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -117,7 +117,7 @@ div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
     <p class="hint">Tap to see the report again, save it or make changes. These clear themselves after 2 days.</p>
     <div class="list" id="doneList"></div>
   </section>
-  <p class="hint" style="text-align:center">Test area (Mark only, not for groomers) · 14 Dec 2026 · 1</p>
+  <p class="hint" style="text-align:center">Test area (Mark only, not for groomers) · 14 Dec 2026 · 2</p>
 </main>
 <div class="sub" id="formBar" hidden><div class="in"><button type="button" id="toList">‹ All pets</button><span class="wh"><span class="who" id="who"></span><span class="sv" id="savedAt"></span></span><button type="button" class="go" id="make">Create report</button></div></div>
 <main id="formView" hidden>
@@ -166,7 +166,7 @@ div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
     <label class="f">Next recommended groom <textarea id="next" rows="1" class="one" placeholder="e.g. In 6 weeks · around 8 Jan"></textarea></label>
   </section>
   <button type="button" class="big ghost" id="reset">Delete this pet's report</button>
-  <p class="hint" style="text-align:center">Test area (Mark only, not for groomers) · 14 Dec 2026 · 1</p>
+  <p class="hint" style="text-align:center">Test area (Mark only, not for groomers) · 14 Dec 2026 · 2</p>
 </main>
 
 <div id="pv" role="dialog" aria-label="Report preview">
@@ -418,7 +418,7 @@ function logReport(){try{if(!LOG_URL)return;const d=collect(),now=new Date();con
  fetch(LOG_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:LOG_KEY,fields:f})}).catch(()=>{});
 }catch(e){}}
 /* ---------- update check: tells groomers when a newer version is live ---------- */
-const APP_VERSION='14 Dec 2026 · 1';
+const APP_VERSION='14 Dec 2026 · 2';
 async function checkUpdate(){try{if(!/^https?:$/.test(location.protocol)||location.hostname.endsWith('claude.ai')||location.hostname.endsWith('claudeusercontent.com'))return;const base=location.href.split('#')[0].split('?')[0];const r=await fetch(base+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_VERSION='([^']+)'/);if(m&&m[1]!==APP_VERSION)$('upd').hidden=false}catch(e){}}
 $('updBtn').addEventListener('click',()=>{const base=location.href.split('#')[0].split('?')[0];location.replace(base+'?v='+Date.now())});
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});

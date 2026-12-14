@@ -117,7 +117,7 @@ div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
     <p class="hint">Tap to see the report again, save it or make changes. These clear themselves after 2 days.</p>
     <div class="list" id="doneList"></div>
   </section>
-  <p class="hint" style="text-align:center">Test area (Mark only, not for groomers) · 14 Dec 2026 · 2</p>
+  <p class="hint" style="text-align:center">Test area (Mark only, not for groomers) · 14 Dec 2026 · 3</p>
 </main>
 <div class="sub" id="formBar" hidden><div class="in"><button type="button" id="toList">‹ All pets</button><span class="wh"><span class="who" id="who"></span><span class="sv" id="savedAt"></span></span><button type="button" class="go" id="make">Create report</button></div></div>
 <main id="formView" hidden>
@@ -166,7 +166,7 @@ div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
     <label class="f">Next recommended groom <textarea id="next" rows="1" class="one" placeholder="e.g. In 6 weeks · around 8 Jan"></textarea></label>
   </section>
   <button type="button" class="big ghost" id="reset">Delete this pet's report</button>
-  <p class="hint" style="text-align:center">Test area (Mark only, not for groomers) · 14 Dec 2026 · 2</p>
+  <p class="hint" style="text-align:center">Test area (Mark only, not for groomers) · 14 Dec 2026 · 3</p>
 </main>
 
 <div id="pv" role="dialog" aria-label="Report preview">
@@ -418,8 +418,10 @@ function logReport(){try{if(!LOG_URL)return;const d=collect(),now=new Date();con
  fetch(LOG_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:LOG_KEY,fields:f})}).catch(()=>{});
 }catch(e){}}
 /* ---------- update check: tells groomers when a newer version is live ---------- */
-const APP_VERSION='14 Dec 2026 · 2';
-async function checkUpdate(){try{if(!/^https?:$/.test(location.protocol)||location.hostname.endsWith('claude.ai')||location.hostname.endsWith('claudeusercontent.com'))return;const base=location.href.split('#')[0].split('?')[0];const r=await fetch(base+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_VERSION='([^']+)'/);if(m&&m[1]!==APP_VERSION)$('upd').hidden=false}catch(e){}}
+const APP_VERSION='14 Dec 2026 · 3';
+/* 14 Dec 2026: only offer the update when the live copy is NEWER (GitHub's cache can briefly hand back an older copy just after a push, which made the banner come back after updating). */
+const verNum=v=>{const m=String(v).match(/(\d{1,2}) (\w{3}) (\d{4}) · (\d+)/);if(!m)return 0;const d=Date.parse(m[1]+' '+m[2]+' '+m[3]);return isNaN(d)?0:d/1000+Number(m[4])};
+async function checkUpdate(){try{if(!/^https?:$/.test(location.protocol)||location.hostname.endsWith('claude.ai')||location.hostname.endsWith('claudeusercontent.com'))return;const base=location.href.split('#')[0].split('?')[0];const r=await fetch(base+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_VERSION='([^']+)'/);if(m&&verNum(m[1])>verNum(APP_VERSION))$('upd').hidden=false}catch(e){}}
 $('updBtn').addEventListener('click',()=>{const base=location.href.split('#')[0].split('?')[0];location.replace(base+'?v='+Date.now())});
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 /* =====================================================================

@@ -62,7 +62,7 @@ div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
 .seg button[aria-pressed=true][data-l=skip]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .hint{margin:0;font-size:13px;color:var(--muted)}
 .bar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);display:flex;justify-content:center}
-.big{font:inherit;font-size:17px;font-weight:800;min-height:54px;width:100%;max-width:532px;border-radius:14px;border:0;background:#000;color:#fff;cursor:pointer}
+.big{font:inherit;font-size:17px;font-weight:800;min-height:54px;width:100%;max-width:532px;border-radius:14px;border:0;background:light-dark(#000,#fff);color:light-dark(#fff,#000);cursor:pointer}
 :root[data-theme=dark] .big{outline:1px solid #555}
 .ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
 #pv{position:fixed;inset:0;background:var(--bg);overflow:auto;display:none;z-index:10}
@@ -73,14 +73,14 @@ div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
 .btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(prefers-reduced-motion:no-preference){#pv.on{animation:up .2s ease-out}@keyframes up{from{transform:translateY(16px);opacity:0}}}
 /* ---- v2: today's pets list + switching ---- */
-.v2{font-size:11px;font-weight:800;letter-spacing:.5px;background:#e0a100;color:#111;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.v2{white-space:nowrap;font-size:11px;font-weight:800;letter-spacing:.5px;background:#e0a100;color:#111;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
 .sub{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:8px 14px}
 .sub .in{max-width:560px;margin:0 auto;width:100%;display:flex;align-items:center;gap:10px}
 .sub button{font:inherit;font-weight:800;font-size:15px;min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;flex:none}
 .sub .wh{flex:1;display:flex;flex-direction:column;line-height:1.2;overflow:hidden}
 .sub .who{font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sub .sv{font-size:12px;font-weight:700;color:var(--muted)}
-.sub button.go{background:#000;color:#fff;border-color:#000}:root[data-theme=dark] .sub button.go{outline:1px solid #555}.sub button:disabled{opacity:.7}
+.sub button.go{background:light-dark(#000,#fff);color:light-dark(#fff,#000);border-color:light-dark(#000,#fff)}:root[data-theme=dark] .sub button.go{outline:1px solid #555}.sub button:disabled{opacity:.7}
 /* v2 (13 Dec): report preview buttons stay on screen while scrolling a long report */
 #pv .pvbar{position:sticky;top:0;z-index:2;background:var(--bg);margin:-14px -14px 0;padding:10px 14px 6px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
 #pv .pvbar .btns{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -117,7 +117,7 @@ div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
     <p class="hint">Tap to see the report again, save it or make changes. These clear themselves after 2 days.</p>
     <div class="list" id="doneList"></div>
   </section>
-  <p class="hint" style="text-align:center">Version 2 test · 13 Dec 2026 · 1</p>
+  <p class="hint" style="text-align:center">Version 2 test · 14 Dec 2026 · 1</p>
 </main>
 <div class="sub" id="formBar" hidden><div class="in"><button type="button" id="toList">‹ All pets</button><span class="wh"><span class="who" id="who"></span><span class="sv" id="savedAt"></span></span><button type="button" class="go" id="make">Create report</button></div></div>
 <main id="formView" hidden>
@@ -166,7 +166,7 @@ div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
     <label class="f">Next recommended groom <textarea id="next" rows="1" class="one" placeholder="e.g. In 6 weeks · around 8 Jan"></textarea></label>
   </section>
   <button type="button" class="big ghost" id="reset">Delete this pet's report</button>
-  <p class="hint" style="text-align:center">Version 2 test · 13 Dec 2026 · 1</p>
+  <p class="hint" style="text-align:center">Version 2 test · 14 Dec 2026 · 1</p>
 </main>
 
 <div id="pv" role="dialog" aria-label="Report preview">
@@ -249,7 +249,7 @@ function setPhoto(which,blob){
 }
 /* Shrink camera photos to max 1800px on the long side before keeping them (the report uses at most ~1070px). Falls back to the original file. */
 function shrink(file){return new Promise(res=>{try{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{try{const M=1800,s=Math.min(1,M/Math.max(i.naturalWidth,i.naturalHeight));if(s>=1&&file.size<2.5e6){URL.revokeObjectURL(u);return res(file)}const c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>{c.width=c.height=0;res(b||file)},'image/jpeg',0.9)}catch(e){URL.revokeObjectURL(u);res(file)}};i.onerror=()=>{URL.revokeObjectURL(u);res(file)};i.src=u}catch(e){res(file)}})}
-['Before','After'].forEach(w=>$('ph'+w).querySelector('input').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const forId=cur;const b=await shrink(f);if(cur!==forId)return;setPhoto(w.toLowerCase(),b);persistNow()}));
+['Before','After'].forEach(w=>$('ph'+w).querySelector('input').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const forId=cur;const b=await shrink(f);if(cur!==forId)return;await cacheBuf(b).catch(()=>{});if(cur!==forId)return;setPhoto(w.toLowerCase(),b);persistNow()}));
 
 /* ---------- report drawing ---------- */
 /* ---------- festive touches (swap THEMES to change season) ---------- */
@@ -417,9 +417,13 @@ function logReport(){try{if(!LOG_URL)return;const d=collect(),now=new Date();con
  fetch(LOG_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:LOG_KEY,fields:f})}).catch(()=>{});
 }catch(e){}}
 /* ---------- update check: tells groomers when a newer version is live ---------- */
-const APP_VERSION='13 Dec 2026 · 1';
-async function checkUpdate(){try{if(!/^https?:$/.test(location.protocol)||location.hostname.endsWith('claude.ai')||location.hostname.endsWith('claudeusercontent.com'))return;const base=location.href.split('#')[0].split('?')[0];const r=await fetch(base+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_VERSION='([^']+)'/);if(m&&m[1]!==APP_VERSION)$('upd').hidden=false}catch(e){}}
+const APP_VERSION='14 Dec 2026 · 1';
+/* 14 Dec 2026: only offer the update when the live copy is NEWER (GitHub's cache can briefly hand back an older copy just after a push, which made the banner come back after updating). */
+const verNum=v=>{const m=String(v).match(/(\d{1,2}) (\w{3}) (\d{4}) · (\d+)/);if(!m)return 0;const d=Date.parse(m[1]+' '+m[2]+' '+m[3]);return isNaN(d)?0:d/1000+Number(m[4])};
+async function checkUpdate(){try{if(!/^https?:$/.test(location.protocol)||location.hostname.endsWith('claude.ai')||location.hostname.endsWith('claudeusercontent.com'))return;const base=location.href.split('#')[0].split('?')[0];const r=await fetch(base+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_VERSION='([^']+)'/);if(m&&verNum(m[1])>verNum(APP_VERSION))$('upd').hidden=false}catch(e){}}
 $('updBtn').addEventListener('click',()=>{const base=location.href.split('#')[0].split('?')[0];location.replace(base+'?v='+Date.now())});
+/* 14 Dec 2026: background helper that always loads the newest copy (see sw.js) */
+try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 /* =====================================================================
    V2: several pets at once. Each pet's report is saved on this phone
@@ -431,10 +435,21 @@ const DONE_KEEP_DAYS=2;            /* ADMIN SETTING: finished reports clear them
 const DB={db:null,mem:new Map(),
  open(){return new Promise(res=>{try{const r=indexedDB.open('tpw-report-v2',1);r.onupgradeneeded=()=>r.result.createObjectStore('reports',{keyPath:'id'});r.onsuccess=()=>{this.db=r.result;res(true)};r.onerror=()=>res(false);r.onblocked=()=>res(false)}catch(e){res(false)}})},
  os(m){return this.db.transaction('reports',m).objectStore('reports')},
- all(){if(!this.db)return Promise.resolve([...this.mem.values()]);return new Promise(res=>{try{const q=this.os('readonly').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])}catch(e){res([])}})},
- put(r){if(!this.db){this.mem.set(r.id,r);return}try{this.os('readwrite').put(r)}catch(e){}},
+ all(){if(!this.db)return Promise.resolve([...this.mem.values()]);return new Promise(res=>{try{const q=this.os('readonly').getAll();q.onsuccess=()=>res((q.result||[]).map(unpackPhotos));q.onerror=()=>res([])}catch(e){res([])}})},
+ /* 14 Dec 2026: iPhone Safari can fail to store photo Blobs in IndexedDB, which silently dropped the whole save.
+    Photos are now stored as plain bytes (ArrayBuffer + type) and turned back into Blobs when read. */
+ seq:{},
+ put(r){if(!this.db){this.mem.set(r.id,r);return}const n=this.seq[r.id]=(this.seq[r.id]||0)+1;const pb=r.photos||{};
+  const go=()=>{if(this.seq[r.id]!==n)return;try{const tx=this.db.transaction('reports','readwrite');tx.onerror=tx.onabort=()=>saveFailed(r.id);tx.objectStore('reports').put({...r,photos:{before:packed(pb.before),after:packed(pb.after)}})}catch(e){saveFailed(r.id)}};
+  if([pb.before,pb.after].every(b=>!b||bufs.has(b)))go();else Promise.all([pb.before,pb.after].map(cacheBuf)).then(go,()=>saveFailed(r.id))},
  del(id){if(!this.db){this.mem.delete(id);return}try{this.os('readwrite').delete(id)}catch(e){}}
 };
+const bufs=new WeakMap();
+function cacheBuf(b){if(!b||bufs.has(b))return Promise.resolve();return (b.arrayBuffer?b.arrayBuffer():new Response(b).arrayBuffer()).then(a=>{bufs.set(b,{buf:a,type:b.type||'image/jpeg'})})}
+const packed=b=>b?bufs.get(b):null;
+const unpack=x=>!x?null:(x instanceof Blob?x:(x.buf?new Blob([x.buf],{type:x.type||'image/jpeg'}):null));
+function unpackPhotos(r){if(r&&r.photos){const p={before:unpack(r.photos.before),after:unpack(r.photos.after)};[['before',r.photos.before],['after',r.photos.after]].forEach(([k,x])=>{if(p[k]&&x&&x.buf)bufs.set(p[k],x)});r.photos=p}return r}
+function saveFailed(id){if(id!==cur)return;const e=$('savedAt');e.textContent='NOT SAVED';e.style.color='#c62828'}
 const recs=new Map();let cur=null,loading=false;
 const hm=t=>t?new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false}):'';
 const FIELDS=['name','service','done','notes','tips','next','date'];
@@ -444,7 +459,7 @@ function snapshot(){
 }
 let blobIds=new WeakMap(),blobN=0;const bid=b=>{if(!b)return 0;if(!blobIds.has(b))blobIds.set(b,++blobN);return blobIds.get(b)};
 const sigOf=r=>JSON.stringify([r.v,r.svc,r.st,r.tb,r.spa,r.gl,r.lang,bid(r.photos&&r.photos.before),bid(r.photos&&r.photos.after)]);
-function persistNow(){if(!cur||loading)return;clearTimeout(pt);const r=snapshot();const sig=sigOf(r);const old=recs.get(cur);if(old&&old.sig===sig&&old.edited)return;r.sig=sig;r.edited=Date.now();recs.set(cur,r);DB.put(r);$('savedAt').textContent='Saved '+hm(r.edited)}
+function persistNow(){if(!cur||loading)return;clearTimeout(pt);const r=snapshot();const sig=sigOf(r);const old=recs.get(cur);if(old&&old.sig===sig&&old.edited)return;r.sig=sig;r.edited=Date.now();recs.set(cur,r);DB.put(r);$('savedAt').textContent='Saved '+hm(r.edited);$('savedAt').style.color=''}
 let pt=null;const persistSoon=()=>{if(!cur||loading)return;clearTimeout(pt);pt=setTimeout(persistNow,400)};
 $('formView').addEventListener('input',persistSoon);
 $('formView').addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(persistSoon,0)});
@@ -463,7 +478,7 @@ function loadRec(r){
  document.querySelectorAll('.ph input').forEach(i=>i.value='');
  setPhoto('before',r.photos&&r.photos.before);setPhoto('after',r.photos&&r.photos.after);
  document.querySelectorAll('.bad').forEach(n=>n.classList.remove('bad'));
- loading=false;r.sig=sigOf(snapshot());drawWho();$('savedAt').textContent=r.edited?'Saved '+hm(r.edited):'';
+ loading=false;r.sig=sigOf(snapshot());drawWho();$('savedAt').textContent=r.edited?'Saved '+hm(r.edited):'';$('savedAt').style.color='';
 }
 const label=r=>((r.v&&r.v.name)||'').trim()||('Pet started '+hm(r.started));
 function drawWho(){const r=recs.get(cur);$('who').textContent=r?label(r):''}

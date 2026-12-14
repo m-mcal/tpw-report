@@ -62,7 +62,7 @@ div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
 .seg button[aria-pressed=true][data-l=skip]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .hint{margin:0;font-size:13px;color:var(--muted)}
 .bar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);display:flex;justify-content:center}
-.big{font:inherit;font-size:17px;font-weight:800;min-height:54px;width:100%;max-width:532px;border-radius:14px;border:0;background:#000;color:#fff;cursor:pointer}
+.big{font:inherit;font-size:17px;font-weight:800;min-height:54px;width:100%;max-width:532px;border-radius:14px;border:0;background:light-dark(#000,#fff);color:light-dark(#fff,#000);cursor:pointer}
 :root[data-theme=dark] .big{outline:1px solid #555}
 .ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
 #pv{position:fixed;inset:0;background:var(--bg);overflow:auto;display:none;z-index:10}
@@ -123,7 +123,7 @@ div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
   </section>
   <button type="button" class="big" id="make">Create report</button>
   <button type="button" class="big ghost" id="reset">Start a new report</button>
-  <p class="hint" style="text-align:center">Form version 13 Dec 2026 · 1</p>
+  <p class="hint" style="text-align:center">Form version 14 Dec 2026 · 1</p>
 </main>
 
 <div id="pv" role="dialog" aria-label="Report preview">
@@ -370,8 +370,10 @@ function logReport(){try{if(!LOG_URL)return;const d=collect(),now=new Date();con
  fetch(LOG_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:LOG_KEY,fields:f})}).catch(()=>{});
 }catch(e){}}
 /* ---------- update check: tells groomers when a newer version is live ---------- */
-const APP_VERSION='13 Dec 2026 · 1';
-async function checkUpdate(){try{if(!/^https?:$/.test(location.protocol)||location.hostname.endsWith('claude.ai')||location.hostname.endsWith('claudeusercontent.com'))return;const base=location.href.split('#')[0].split('?')[0];const r=await fetch(base+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_VERSION='([^']+)'/);if(m&&m[1]!==APP_VERSION)$('upd').hidden=false}catch(e){}}
+const APP_VERSION='14 Dec 2026 · 1';
+/* 14 Dec 2026: only offer the update when the live copy is NEWER (GitHub's cache can briefly hand back an older copy just after a push, which made the banner come back after updating). */
+const verNum=v=>{const m=String(v).match(/(\d{1,2}) (\w{3}) (\d{4}) · (\d+)/);if(!m)return 0;const d=Date.parse(m[1]+' '+m[2]+' '+m[3]);return isNaN(d)?0:d/1000+Number(m[4])};
+async function checkUpdate(){try{if(!/^https?:$/.test(location.protocol)||location.hostname.endsWith('claude.ai')||location.hostname.endsWith('claudeusercontent.com'))return;const base=location.href.split('#')[0].split('?')[0];const r=await fetch(base+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_VERSION='([^']+)'/);if(m&&verNum(m[1])>verNum(APP_VERSION))$('upd').hidden=false}catch(e){}}
 $('updBtn').addEventListener('click',()=>{const base=location.href.split('#')[0].split('?')[0];location.replace(base+'?v='+Date.now())});
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 $('groomer').value=store.get('tpw-groomer');$('date').value=today();resetHealth();drawSvc();

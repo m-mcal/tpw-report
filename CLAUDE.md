@@ -20,3 +20,9 @@ Each file embeds fonts and the logo as long base64 lines. Move those out into pl
 
 ## Deploy
 Push straight to main. GitHub Pages publishes in about a minute. Pull first in case someone else changed it.
+
+## Test area (Mark, 14 Dec 2026)
+v2 is now used company wide, so there is a third copy: `test/index.html` (https://m-mcal.github.io/tpw-report/test/), Mark's own test area.
+- Every change goes into `test/index.html` FIRST. Mark tries it there. Only when he says it's good, copy the change into `v2/index.html` (and `index.html` for v1 when it applies), bump versions and push.
+- The test copy has its own saved data (IndexedDB `tpw-report-test`, localStorage `tpwtest-current`), a red "TEST AREA" badge, and logging OFF (`LOG_URL=''`, the real link is kept in `LOG_URL_LIVE`). Keep those differences when syncing code from v2 into test.
+- Version line: "Test area (Mark only, not for groomers) · <date> · n".

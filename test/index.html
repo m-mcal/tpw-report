@@ -117,7 +117,7 @@ div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
     <p class="hint">Tap to see the report again, save it or make changes. These clear themselves after 2 days.</p>
     <div class="list" id="doneList"></div>
   </section>
-  <p class="hint" style="text-align:center">Test area (Mark only, not for groomers) · 14 Dec 2026 · 4</p>
+  <p class="hint" style="text-align:center">Test area (Mark only, not for groomers) · Report 2.1 draft 1</p>
 </main>
 <div class="sub" id="formBar" hidden><div class="in"><button type="button" id="toList">‹ All pets</button><span class="wh"><span class="who" id="who"></span><span class="sv" id="savedAt"></span></span><button type="button" class="go" id="make">Create report</button></div></div>
 <main id="formView" hidden>
@@ -166,7 +166,7 @@ div.f>span{font-weight:700;font-size:14px;color:var(--muted)}
     <label class="f">Next recommended groom <textarea id="next" rows="1" class="one" placeholder="e.g. In 6 weeks · around 8 Jan"></textarea></label>
   </section>
   <button type="button" class="big ghost" id="reset">Delete this pet's report</button>
-  <p class="hint" style="text-align:center">Test area (Mark only, not for groomers) · 14 Dec 2026 · 4</p>
+  <p class="hint" style="text-align:center">Test area (Mark only, not for groomers) · Report 2.1 draft 1</p>
 </main>
 
 <div id="pv" role="dialog" aria-label="Report preview">
@@ -411,16 +411,17 @@ const newId=()=>{try{return crypto.randomUUID()}catch(e){return Date.now().toStr
 let reportId=newId(),reportCreated='';
 function logReport(){try{if(!LOG_URL)return;const d=collect(),now=new Date();const ts=x=>x.toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});if(!reportCreated)reportCreated=ts(now);
  const lvl={good:'Green',minor:'Amber',concern:'Red',skip:'Skipped'};
- const f=[['Report ID',reportId],['Created',reportCreated],['Last updated',ts(now)],['Form version','test · '+APP_VERSION],['Groomer',$('groomer').value.trim()],['Groom date',$('date').value],['Pet',$('name').value.trim()],['Service',$('service').value.trim()],['Language',lang==='en+zh'?'English + Chinese':'English'],['What was done',d.done]];
+ const f=[['Report ID',reportId],['Created',reportCreated],['Last updated',ts(now)],['Form version','Test · Report '+APP_VERSION],['Groomer',$('groomer').value.trim()],['Groom date',$('date').value],['Pet',$('name').value.trim()],['Service',$('service').value.trim()],['Language',lang==='en+zh'?'English + Chinese':'English'],['What was done',d.done]];
  H.forEach(h=>{const s=d.health[h.k];let v=lvl[s.level];if(s.level!=='skip'){const w=tagWord(h,s);if(w)v+=' - '+w}f.push([h.label,v],[h.label+' note',s.level==='skip'?'':s.note.trim()])});
  {const g=GL.find(x=>x.k===d.gl.type);let v='Not done';if(d.gl.done){v=g.label+': '+lvl[d.gl.level];const w=glWord(g,d.gl);if(w)v+=' - '+w}f.push(['Anal glands and others',v],['Anal glands and others note',d.gl.done?d.gl.note:''])}
  f.push(['Toothbrushing',d.tb.done?'Brushed':'Not brushed'],['Toothbrushing note',d.tb.note],['Spa',d.spa.done?'Done':'No spa'],['Spa details',d.spa.note],['Extra notes',d.notes],['Home care tips',d.tips],['Next recommended groom',d.next],['Before photo',d.before?'Yes':'No'],['After photo',d.after?'Yes':'No']);
  fetch(LOG_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:LOG_KEY,fields:f})}).catch(()=>{});
 }catch(e){}}
 /* ---------- update check: tells groomers when a newer version is live ---------- */
-const APP_VERSION='14 Dec 2026 · 4';
-/* 14 Dec 2026: only offer the update when the live copy is NEWER (GitHub's cache can briefly hand back an older copy just after a push, which made the banner come back after updating). */
-const verNum=v=>{const m=String(v).match(/(\d{1,2}) (\w{3}) (\d{4}) · (\d+)/);if(!m)return 0;const d=Date.parse(m[1]+' '+m[2]+' '+m[3]);return isNaN(d)?0:d/1000+Number(m[4])};
+/* VERSION (Mark, 14 Dec 2026): live = 'Report 2.1', 2.2, … (one step per live push). Test area = the next live number + ' draft n'. */
+const APP_VERSION='2.1 draft 1';
+/* 14 Dec 2026: only offer the update when the live copy is NEWER (versions like 2.1 / 2.2 draft 3; a released 2.2 counts as newer than any 2.2 draft) (GitHub's cache can briefly hand back an older copy just after a push, which made the banner come back after updating). */
+const verNum=v=>{const m=String(v).match(/^(\d+)\.(\d+)(?: draft (\d+))?$/);if(!m)return 0;return Number(m[1])*1e6+Number(m[2])*1e3+(m[3]?Number(m[3]):999)};
 async function checkUpdate(){try{if(!/^https?:$/.test(location.protocol)||location.hostname.endsWith('claude.ai')||location.hostname.endsWith('claudeusercontent.com'))return;const base=location.href.split('#')[0].split('?')[0];const r=await fetch(base+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_VERSION='([^']+)'/);if(m&&verNum(m[1])>verNum(APP_VERSION))$('upd').hidden=false}catch(e){}}
 $('updBtn').addEventListener('click',()=>{const base=location.href.split('#')[0].split('?')[0];location.replace(base+'?v='+Date.now())});
 /* TEST AREA (14 Dec 2026): background helper that always loads the newest copy (see sw.js) */

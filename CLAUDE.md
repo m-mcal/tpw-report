@@ -25,10 +25,9 @@ Push straight to main. GitHub Pages publishes in about a minute. Pull first in c
 v2 is now used company wide, so there is a third copy: `test/index.html` (https://m-mcal.github.io/tpw-report/test/), Mark's own test area.
 - Every change goes into `test/index.html` FIRST. Mark tries it there. Only when he says it's good, copy the change into `v2/index.html` (and `index.html` for v1 when it applies), bump versions and push.
 - The test copy has its own saved data (IndexedDB `tpw-report-test`, localStorage `tpwtest-current`), a red "TEST AREA" badge, and logging OFF (`LOG_URL=''`, the real link is kept in `LOG_URL_LIVE`). Keep those differences when syncing code from v2 into test.
-- Version line: "Test area (Mark only, not for groomers) · <date> · n".
 
 ## Version numbers (Mark, 14 Dec 2026) — replaces the date format above
 - v2 (live) shows "Report 2.1", "Report 2.2", … : one step up for every live push. `APP_VERSION='2.1'`, both version lines say "Report 2.1", the log's Form version is "Report 2.1". No "V2 TEST" badge.
-- Test area: the NEXT live number plus a draft count: `APP_VERSION='2.2 draft 1'`, then draft 2, 3… for each test push. When Mark okays it, live becomes "2.2".
+- Test area: the NEXT live number plus a test count: `APP_VERSION='2.2.1'`, then 2.2.2, 2.2.3… for each test push. Version line: "Report test 2.2.1 · Mark only, not for groomers"; log Form version "Report test 2.2.1". When Mark okays it, live becomes "2.2".
 - v1 (not shared with staff): "Report 1.1", "1.2", … if it ever changes.
-- `verNum()` compares these: a release beats any draft of the same number.
+- `verNum()` compares these: a release (2.2) beats any test of the same number (2.2.x).
